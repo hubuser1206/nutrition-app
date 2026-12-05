@@ -316,7 +316,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 .gate-card label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
 .gate-card input{width:100%;margin-bottom:12px}
 .auth-err{color:#e58e8e;font-size:13px;min-height:18px;margin:2px 0 8px}
-.gate-skip{display:block;text-align:center;margin-top:26px;color:var(--dim);font-size:13px;cursor:pointer;text-decoration:underline}
+.gate-skip{display:block;text-align:center;margin-top:26px;color:var(--dim);font-size:13px;cursor:pointer;text-decoration:underline;background:none;border:none;width:100%;font-family:inherit;padding:0}
 .gate-row{display:flex;gap:8px}
 .gate-row button{flex:1;justify-content:center}
 </style>
@@ -2210,7 +2210,7 @@ function showGate() {
     const t = document.querySelector('.topbar-logo');
     if (t && t.src) logo = t.src;
   } catch(e) {}
-  r.innerHTML = `<div class="gate-overlay"><div class="gate-card">
+  r.innerHTML = `<div class="gate-overlay"><div class="gate-card" id="gateCard">
   ${logo ? `<img class="gate-logo" src="${logo}" alt="ALMANAC">` : ''}
   <h3>Sign in to Almanac</h3>
   <label for="authEmail">Email</label>
@@ -2222,7 +2222,7 @@ function showGate() {
     <button class="pill solid" onclick="authDoSignIn()">Sign in</button>
     <button class="pill" onclick="authDoSignUp()">Create account</button>
   </div>
-  <span class="gate-skip" onclick="authSkip()">Continue without an account</span>
+  <button type="button" class="gate-skip" onclick="authSkip()">Continue without an account</button>
 </div></div>`;
 }
 
@@ -2300,7 +2300,9 @@ async function authDoSignUp() {
 }
 
 function authSkip() {
-  openSheet(`<h3>Before you continue</h3><p>Your data is not backed up. If you remove this web app, your data will be gone forever. You can still back up by hand any time: in Settings, use Export to download a backup and Import to restore it.</p><button class="pill solid" style="width:100%;justify-content:center" onclick="closeSheet()">Go back</button><button class="pill" style="width:100%;justify-content:center;margin-top:8px" onclick="authContinueAnyway()">Continue anyway</button>`);
+  const c = document.getElementById('gateCard');
+  if (!c) return;
+  c.innerHTML = `<h3>Before you continue</h3><p>Your data is not backed up. If you remove this web app, your data will be gone forever. You can still back up by hand any time: in Settings, use Export to download a backup and Import to restore it.</p><button class="pill solid" style="width:100%;justify-content:center" onclick="showGate()">Go back</button><button class="pill" style="width:100%;justify-content:center;margin-top:8px" onclick="authContinueAnyway()">Continue anyway</button>`;
 }
 
 function authContinueAnyway() {
