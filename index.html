@@ -304,6 +304,16 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 .plus-alt{margin-top:20px;border-top:1px solid var(--border);padding-top:6px}
 .plus-alt h4{font-size:13px;color:var(--dim);font-weight:600;margin:8px 0 0}
 .plus-card{border:1.5px solid var(--gold)}
+.gate-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start}
+.gate-card{width:100%;max-width:380px;padding:28px 20px 40px;margin:auto}
+.gate-logo{display:block;height:40px;width:auto;margin:12px auto 18px}
+.gate-card h3{text-align:center;font-size:22px;margin:0 0 18px}
+.gate-card label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.gate-card input{width:100%;margin-bottom:12px}
+.auth-err{color:#e58e8e;font-size:13px;min-height:18px;margin:2px 0 8px}
+.gate-skip{display:block;text-align:center;margin-top:26px;color:var(--dim);font-size:13px;cursor:pointer;text-decoration:underline}
+.gate-row{display:flex;gap:8px}
+.gate-row button{flex:1;justify-content:center}
 </style>
 </head>
 <body>
@@ -327,6 +337,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 </div>
 <div id="errbar" style="display:none;background:#5a1d1d;color:#ffd7d7;padding:10px 14px;font-size:13px;white-space:pre-wrap"></div>
 <div id="sheetRoot"></div>
+<div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -518,7 +529,7 @@ function rankFoodsScored(foods, query) {
 let DB=null;const KEY='nutritionAppV1';let curDate=todayKey();let selFoodId="";
 function uid(){return Math.random().toString(36).slice(2,9)}
 const LS={mem:{},get(k){try{return localStorage.getItem(k)}catch(e){return (k in this.mem)?this.mem[k]:null}},set(k,v){this.mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
-function saveDB(){LS.set(KEY,JSON.stringify(DB))}
+function saveDB(){LS.set(KEY,JSON.stringify(DB));noteLocalSave()}
 function loadDB(){try{DB=JSON.parse(LS.get(KEY))}catch(e){DB=null}if(!DB||!DB.foods){DB={foods:SEED.foods,compounds:SEED.compounds,targets:SEED.targets,refinedSugar:true,diary:{},water:{},fasts:[],suns:[],grounds:[],customSeq:100000};saveDB()}migrateDB();return DB}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function fmt(n){return+(Math.round(n+'e+1')+'e-1')}
@@ -688,6 +699,7 @@ function saveUI() {
   try {
     LS.set(UIKEY, JSON.stringify(UI));
   } catch(e) {}
+  noteLocalSave();
 }function statusCounts() {
   const c = { toLearn: 0, learning: 0, toReview: 0, mastered: 0, total: 0 };
   const arr = DB && DB.compounds ? Object.values(DB.compounds) : [];
@@ -1833,7 +1845,7 @@ let p=(typeof pfDraft!=='undefined'&&pfDraft)||UI.profile||{},
 grid=Object.keys(DB.targets).map(k=>`<div><label>${NUT[k][0]} (${NUT[k][1]})</label><input type="number" id="tg_${k}" value="${DB.targets[k]||''}"></div>`).join(''),
 f=DB.foods?.length||0,c=DB.compounds?.length||0,d=Object.keys(DB.diary||{}).length,fa=DB.fasts?.length||0;
 document.getElementById('view-settings').innerHTML=`
-<div class="card"><h4 class="block-h">Body &amp; profile</h4><p style="color:var(--dim);margin-top:0">Used for BMR and TDEE estimates.</p><div class="tg-grid">
+${accountCardHTML()}<div class="card"><h4 class="block-h">Body &amp; profile</h4><p style="color:var(--dim);margin-top:0">Used for BMR and TDEE estimates.</p><div class="tg-grid">
 <div><label>Units</label><select id="pfUnits" onchange="setUnits(this.value,'pf')"><option value="metric" ${unitsSys()==='metric'?'selected':''}>Metric (kg, cm)</option><option value="imperial" ${unitsSys()==='imperial'?'selected':''}>Imperial (lb, ft/in)</option></select></div>
 ${unitsSys()==='imperial' ? `
 <div><label>Weight (lb)</label><input type="number" id="pfWeight" value="${p.weight>0?kgToLb(p.weight):''}"></div>
@@ -1908,6 +1920,414 @@ function wheelDone(){if(curView==='settings')renderSettings();else renderDiary()
 function setTgtMode(m){UI.tgtMode=m;saveUI();wheelDone()}
 const AI_FN_URL = "https://qmalidsmrlhtkcrtturv.supabase.co/functions/v1/ai";
 const SB_PUBLISHABLE = "sb_publishable_jsm6Lf76-KpdNDQJFdIO3A_9Xn01k1Q";
+
+// ================= Accounts + cloud sync =================
+const SB_URL = AI_FN_URL.split('/functions/')[0];
+const AUTH_KEY = 'almanac_auth_v1';
+let AUTH = null;
+
+function authLoadSession() {
+  try {
+    const raw = LS.get(AUTH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && typeof parsed.access_token === 'string') {
+      return parsed;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function authSaveSession(s) {
+  AUTH = s;
+  LS.set(AUTH_KEY, JSON.stringify(s));
+}
+
+function authClearSession() {
+  AUTH = null;
+  try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+  if (LS.mem) {
+    delete LS.mem[AUTH_KEY];
+  }
+}
+
+function authSessionFromResponse(d) {
+  if (!d || typeof d.access_token !== 'string') return null;
+  return {
+    access_token: d.access_token,
+    refresh_token: d.refresh_token || '',
+    expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+    user_id: (d.user && d.user.id) || '',
+    email: (d.user && d.user.email) || ''
+  };
+}
+
+function authErrMsg(d, fallback) {
+  return (d && (d.error_description || d.msg || (typeof d.error === 'string' ? d.error : ''))) || fallback;
+}
+
+async function authApi(path, body, token) {
+  try {
+    const headers = {
+      'apikey': SB_PUBLISHABLE,
+      'Content-Type': 'application/json'
+    };
+    if (token) {
+      headers['Authorization'] = 'Bearer ' + token;
+    }
+    const res = await fetch(SB_URL + '/auth/v1' + path, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body)
+    });
+    let parsed = {};
+    try {
+      parsed = await res.json();
+    } catch (e) {}
+    return { ok: res.ok, status: res.status, data: parsed };
+  } catch (err) {
+    return { ok: false, status: 0, data: { msg: 'Network error. Check your connection and try again.' } };
+  }
+}
+
+async function authSignInRequest(email, password) {
+  return authApi('/token?grant_type=password', { email: email, password: password }, null);
+}
+
+async function authSignUpRequest(email, password) {
+  return authApi('/signup', { email: email, password: password }, null);
+}
+
+async function authRefreshRequest() {
+  return authApi('/token?grant_type=refresh_token', { refresh_token: AUTH.refresh_token }, null);
+}
+
+async function authLogoutRequest() {
+  if (AUTH && AUTH.access_token) {
+    await authApi('/logout', {}, AUTH.access_token);
+  }
+}
+
+async function authTryRefresh() {
+  if (!AUTH || !AUTH.refresh_token) return false;
+  const r = await authRefreshRequest();
+  if (r.ok) {
+    const s = authSessionFromResponse(r.data);
+    if (s) {
+      if (!s.email) s.email = AUTH.email;
+      if (!s.user_id) s.user_id = AUTH.user_id;
+      authSaveSession(s);
+      return true;
+    }
+  }
+  return false;
+}
+
+const SYNC_META_KEY = 'almanac_sync_meta';
+const PRE_SIGNIN_BACKUP_KEY = 'almanac_local_backup_pre_signin';
+let syncMeta = { lastPushAt: null, lastPullAt: null, lastError: null, localSavedAt: null };
+let syncTimer = null; let syncDirty = false; let syncApplying = false;
+function syncMetaLoad() {
+  try {
+    const raw = LS.get(SYNC_META_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        Object.assign(syncMeta, parsed);
+      }
+    }
+  } catch(e) {}
+}
+function syncMetaSave() {
+  try { LS.set(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch(e) {}
+}
+function noteLocalSave() {
+  if (syncApplying) return;
+  syncMeta.localSavedAt = new Date().toISOString();
+  syncMetaSave();
+  scheduleSyncPush();
+}
+function scheduleSyncPush() {
+  if (!AUTH) return;
+  syncDirty = true;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){
+    syncTimer = null;
+    syncPush();
+  }, 2000);
+}
+function syncPayload() {
+  return { db: DB, ui: UI, savedAt: syncMeta.localSavedAt || new Date().toISOString() };
+}
+async function syncPush() {
+  if (!AUTH) return false;
+  syncDirty = false;
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/user_data', {
+      method: 'POST',
+      headers: {
+        'apikey': SB_PUBLISHABLE,
+        'Authorization': 'Bearer ' + AUTH.access_token,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        user_id: AUTH.user_id,
+        data: syncPayload(),
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!res.ok) throw new Error('Push failed (status ' + res.status + ')');
+    syncMeta.lastPushAt = new Date().toISOString();
+    syncMeta.lastError = null;
+    syncMetaSave();
+    return true;
+  } catch(e) {
+    syncMeta.lastError = String((e && e.message) || e);
+    syncMetaSave();
+    return false;
+  }
+}
+async function syncPull() {
+  if (!AUTH) return null;
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/user_data?user_id=eq.' + encodeURIComponent(AUTH.user_id) + '&select=data,updated_at', {
+      headers: {
+        'apikey': SB_PUBLISHABLE,
+        'Authorization': 'Bearer ' + AUTH.access_token
+      }
+    });
+    if (!res.ok) throw new Error('Pull failed (status ' + res.status + ')');
+    const rows = await res.json();
+    syncMeta.lastPullAt = new Date().toISOString();
+    syncMetaSave();
+    if (rows && rows.length && rows[0].data && rows[0].data.db) return rows[0].data;
+    return null;
+  } catch(e) {
+    syncMeta.lastError = String((e && e.message) || e);
+    syncMetaSave();
+    return null;
+  }
+}
+function applyCloudPayload(payload) {
+  try {
+    LS.set(PRE_SIGNIN_BACKUP_KEY, JSON.stringify({ db: DB, ui: UI }));
+  } catch(e) {}
+  syncApplying = true;
+  try {
+    LS.set(KEY, JSON.stringify(payload.db));
+    LS.set(UIKEY, JSON.stringify(payload.ui || {}));
+    DB = loadDB();
+    loadUI();
+  } finally {
+    syncApplying = false;
+  }
+  syncMeta.localSavedAt = payload.savedAt || new Date().toISOString();
+  syncMetaSave();
+  renderChips();
+  go('diary');
+}
+async function syncAfterSignIn() {
+  const cloud = await syncPull();
+  if (cloud) {
+    applyCloudPayload(cloud);
+  } else {
+    if (!syncMeta.localSavedAt) {
+      syncMeta.localSavedAt = new Date().toISOString();
+      syncMetaSave();
+    }
+    await syncPush();
+  }
+}
+async function syncBootCompare() {
+  const cloud = await syncPull();
+  const cloudAt = cloud ? (cloud.savedAt || null) : null;
+  const localAt = syncMeta.localSavedAt || null;
+  if (cloud && (!localAt || (cloudAt && cloudAt > localAt))) {
+    applyCloudPayload(cloud);
+  } else if (localAt && (!cloud || (cloudAt && localAt > cloudAt))) {
+    await syncPush();
+  }
+}
+async function syncNow() {
+  if (!AUTH) return;
+  const cloud = await syncPull();
+  if (cloud && cloud.savedAt && syncMeta.localSavedAt && cloud.savedAt > syncMeta.localSavedAt) {
+    applyCloudPayload(cloud);
+  }
+  await syncPush();
+  if (typeof curView !== 'undefined' && curView === 'settings') renderSettings();
+}
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden' && AUTH && syncDirty) {
+    if (syncTimer) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+    }
+    syncPush();
+  }
+});
+
+function showGate() {
+  const r = document.getElementById('gateRoot');
+  if (!r) return;
+  let logo = '';
+  try {
+    const t = document.querySelector('.topbar-logo');
+    if (t && t.src) logo = t.src;
+  } catch(e) {}
+  r.innerHTML = `<div class="gate-overlay"><div class="gate-card">
+  ${logo ? `<img class="gate-logo" src="${logo}" alt="ALMANAC">` : ''}
+  <h3>Sign in to Almanac</h3>
+  <label for="authEmail">Email</label>
+  <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com">
+  <label for="authPassword">Password</label>
+  <input type="password" id="authPassword" autocomplete="current-password" placeholder="Password">
+  <div class="auth-err" id="authErr"></div>
+  <div class="gate-row">
+    <button class="pill solid" onclick="authDoSignIn()">Sign in</button>
+    <button class="pill" onclick="authDoSignUp()">Create account</button>
+  </div>
+  <span class="gate-skip" onclick="authSkip()">Continue without an account</span>
+</div></div>`;
+}
+
+function hideGate() {
+  const r = document.getElementById('gateRoot');
+  if (r) r.innerHTML = '';
+}
+
+function authErr(text) {
+  const e = document.getElementById('authErr');
+  if (e) e.textContent = text || '';
+}
+
+function authReadForm() {
+  const emailEl = document.getElementById('authEmail');
+  const passEl = document.getElementById('authPassword');
+  return {
+    email: emailEl ? emailEl.value.trim() : '',
+    password: passEl ? passEl.value : ''
+  };
+}
+
+function enterApp() {
+  if (!UI.profile) showOnboarding();
+}
+
+async function authDoSignIn() {
+  const f = authReadForm();
+  if (!f.email || !f.password) {
+    authErr('Enter your email and password.');
+    return;
+  }
+  authErr('');
+  const r = await authSignInRequest(f.email, f.password);
+  if (!r.ok) {
+    authErr(authErrMsg(r.data, 'Sign in failed.'));
+    return;
+  }
+  const s = authSessionFromResponse(r.data);
+  if (!s) {
+    authErr('Sign in failed.');
+    return;
+  }
+  authSaveSession(s);
+  await syncAfterSignIn();
+  hideGate();
+  enterApp();
+}
+
+async function authDoSignUp() {
+  const f = authReadForm();
+  if (!f.email || !f.password) {
+    authErr('Enter your email and password.');
+    return;
+  }
+  authErr('');
+  const r = await authSignUpRequest(f.email, f.password);
+  if (!r.ok) {
+    authErr(authErrMsg(r.data, 'Could not create the account.'));
+    return;
+  }
+  let s = authSessionFromResponse(r.data);
+  if (!s) {
+    const r2 = await authSignInRequest(f.email, f.password);
+    if (r2.ok) s = authSessionFromResponse(r2.data);
+    if (!s) {
+      authErr('Account created. Please sign in.');
+      return;
+    }
+  }
+  authSaveSession(s);
+  await syncAfterSignIn();
+  hideGate();
+  enterApp();
+}
+
+function authSkip() {
+  openSheet(`<h3>Before you continue</h3><p>Your data is not backed up. If you remove this web app, your data will be gone forever. You can still back up by hand any time: in Settings, use Export to download a backup and Import to restore it.</p><button class="pill solid" style="width:100%;justify-content:center" onclick="closeSheet()">Go back</button><button class="pill" style="width:100%;justify-content:center;margin-top:8px" onclick="authContinueAnyway()">Continue anyway</button>`);
+}
+
+function authContinueAnyway() {
+  closeSheet();
+  hideGate();
+  enterApp();
+}
+
+async function authBoot() {
+  try {
+    syncMetaLoad();
+    const s = authLoadSession();
+    if (s) {
+      AUTH = s;
+      if (!s.expires_at || (s.expires_at - Date.now() < 60000)) {
+        const ok = await authTryRefresh();
+        if (!ok) authClearSession();
+      }
+    }
+    if (AUTH) {
+      await syncBootCompare();
+      enterApp();
+    } else {
+      showGate();
+    }
+  } catch (e) {
+    try {
+      if (AUTH) enterApp();
+      else showGate();
+    } catch(e2) {}
+  }
+}
+
+async function accountSyncNow() {
+  await syncNow();
+}
+
+async function accountSignOut() {
+  try {
+    await authLogoutRequest();
+  } catch(e) {}
+  authClearSession();
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  syncDirty = false;
+  if (typeof curView !== 'undefined' && curView === 'settings') renderSettings();
+}
+
+function accountCardHTML() {
+  if (!AUTH) {
+    return `<div class="card"><h4 class="block-h">Account</h4><p style="color:var(--dim)">You are not signed in. Your data is only on this device.</p><button class="pill solid" onclick="showGate()">Sign in</button></div>`;
+  }
+  const last = syncMeta.lastPushAt || syncMeta.lastPullAt;
+  const when = last ? new Date(last).toLocaleString() : 'not yet';
+  const emailEsc = esc(AUTH.email);
+  const errorLine = syncMeta.lastError ? `<p style="color:var(--dim)">Sync problem: ${esc(syncMeta.lastError)}</p>` : '';
+  return `<div class="card"><h4 class="block-h">Account</h4><p style="margin-top:0">Signed in as ${emailEsc}</p><p style="color:var(--dim)">Last synced: ${when}</p>${errorLine}<button class="pill" onclick="accountSyncNow()">Sync now</button><button class="pill" style="margin-left:8px" onclick="accountSignOut()">Sign out</button></div>`;
+}
+
 let aiPending = []; let aiNotes = ""; let aiTitle = "";
 
 const STRIPE_LINK_MONTHLY = "";
@@ -3106,7 +3526,7 @@ function importAppleHealth(e) {
   reader.readAsText(file);
 }
 
-DB=loadDB();loadFoodCache();migrateRegisterV2();loadUI();renderChips();go('diary');if(!UI.profile)showOnboarding();
+DB=loadDB();loadFoodCache();migrateRegisterV2();loadUI();renderChips();go('diary');authBoot();
 </script>
 </body>
 </html>
