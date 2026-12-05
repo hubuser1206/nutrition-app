@@ -15,7 +15,8 @@
 :root{--bg:#f4efe1;--surface:#fffcf3;--surface-alt:#eae2cb;--text:#1e2a21;--dim:#64735f;--border:#ddd2b4;--accent:#1f4630;--on-accent:#fffcf3;--accent-soft:#d7e5d2;--leaf:#4c7a52;--leaf-soft:#e2ecdc;--sage:#5d7d68;--sage-soft:#dde7d4;--sky:#3d6f9e;--sky-soft:#d9e5f0;--slate:#5b6b82;--danger:#a33b2e;--hero-bg:linear-gradient(155deg,#e6edd6 0%,#eef0e2 52%,#dde8d8 100%);--shadow-card:0 2px 10px rgba(31,70,48,.07);--shadow-soft:0 6px 24px rgba(31,70,48,.12);--radius:16px;--font-serif:Charter,'Bitstream Charter',Georgia,'Times New Roman',serif}
 @media (prefers-color-scheme: dark){:root{--bg:#11160f;--surface:#1b241a;--surface-alt:#27331f;--text:#ede8d6;--dim:#9aa88f;--border:#37452f;--accent:#a9cba4;--on-accent:#1b241a;--accent-soft:#2c3d27;--leaf:#86b48d;--leaf-soft:#24331f;--sage:#9db8a4;--sage-soft:#27331f;--sky:#8fb4dd;--sky-soft:#22303c;--slate:#93a3ba;--danger:#e08a7d;--hero-bg:linear-gradient(155deg,#24331f 0%,#1b241a 52%,#20302a 100%);--shadow-card:0 2px 10px rgba(0,0,0,.35);--shadow-soft:0 6px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;margin:0;touch-action:manipulation}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;margin:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .wrap{max-width:48rem;margin:auto;padding:calc(64px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
 .serif{font-family:var(--font-serif)}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -357,7 +358,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261205-1640';
+const APP_BUILD='20261205-1655';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
