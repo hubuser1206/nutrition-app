@@ -128,12 +128,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .pin-btn.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .sq .sub-btn{margin-top:9px;width:100%;background:transparent;border:1px solid var(--border);border-radius:12px;padding:7px;font-size:13px;cursor:pointer;color:var(--text)}
 .empty-box{background:var(--surface-alt);border-radius:var(--radius);padding:14px;text-align:center;color:var(--dim);font-size:14px}
-.meal-h{font-family:var(--font-serif);font-size:17px;margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
-.meal-h .mk{font-size:13.5px;color:var(--dim)}
-.entry-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin:6px 0}
+.meal-h{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);margin:16px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
+.meal-h .mk{font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;color:var(--dim)}
+.entry-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.entry-row:last-child{border-bottom:none}
+.entry-main{flex:1;min-width:0;padding-right:12px}
 .entry-top{display:flex;justify-content:space-between;gap:8px}
-.entry-name{font-weight:600;font-size:15px}
-.entry-sub{color:var(--dim);font-size:13px}
+.entry-name{font-weight:500;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+.entry-sub{color:var(--dim);font-size:13px;margin-top:2px}
 .del-x{background:none;border:none;color:var(--text);font-size:24px;line-height:1;cursor:pointer;padding:6px 10px;min-width:40px;min-height:40px}
 .entry-edit{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .entry-edit input{width:76px}
@@ -363,7 +365,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261205-2015';
+const APP_BUILD='20261205-2050';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -911,17 +913,17 @@ function todayEntriesHTML(){
   if (!entries.length) return '';
   const mList = ['breakfast','lunch','dinner','snack'];
   const lbl = curDate === todayKey() ? 'Logged today' : 'Logged: ' + curDate;
-  let h = '<div class="card"><h4 class="block-h">' + lbl + '</h4><p style="color:var(--dim);margin:0 0 8px;font-size:13px">Tap an item to edit it.</p>';
+  let h = '<div class="card"><h4 class="block-h">' + lbl + '</h4>';
   mList.forEach(m => {
     const mEntries = entries.filter(e => e.meal === m);
     if (!mEntries.length) return;
     let sumK = 0;
     mEntries.forEach(e => { const f = foodById(e.foodId); if (f) sumK += Math.round((f.nutrients.energy_kcal || 0) * entryFactor(f, e.amount, e.unit)); });
-    h += '<div class="meal-h"><span>' + m[0].toUpperCase() + m.slice(1) + '</span>' + (sumK ? '<span class="mk">· ' + sumK + ' kcal</span>' : '') + '</div>';
+    h += '<div class="meal-h"><span>' + m[0].toUpperCase() + m.slice(1) + '</span>' + (sumK ? '<span class="mk">' + sumK + ' kcal</span>' : '') + '</div>';
     mEntries.forEach(e => {
       const f = foodById(e.foodId); if (!f) return;
       const kCal = Math.round((f.nutrients.energy_kcal || 0) * entryFactor(f, e.amount, e.unit));
-      h += '<div class="entry-row"><div class="entry-top" onclick="editEntry(\'' + e.id + '\')" style="cursor:pointer"><div><div class="entry-name">' + esc(f.name) + '</div><div class="entry-sub">' + e.amount + ' ' + e.unit + ' · ' + kCal + ' kcal</div></div></div><button class="del-x" onclick="delEntry(\'' + e.id + '\')">✕</button></div>';
+      h += '<div class="entry-row" onclick="editEntry(\'' + e.id + '\')"><div class="entry-main"><div class="entry-name">' + esc(f.name) + '</div><div class="entry-sub">' + e.amount + ' ' + e.unit + ' · ' + kCal + ' kcal</div></div><button class="del-x" onclick="event.stopPropagation();delEntry(\'' + e.id + '\')">✕</button></div>';
     });
   });
   return h + '</div>';
