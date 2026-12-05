@@ -1,4 +1,4 @@
-# Nutrition
+# Almanac
 
 A personal nutrition tracker that goes beyond calories: 150+ nutrients and compounds, sun exposure, grounding, water, and fasting — plus AI food logging from a photo or a plain-language description of your day.
 
