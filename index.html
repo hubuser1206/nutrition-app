@@ -69,7 +69,7 @@ button:active{transform:scale(.97);filter:brightness(.97);transition:transform 7
 .caption{color:var(--dim);font-size:12.5px;margin-top:8px}
 .sec-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:7px;margin:18px 0 8px}
 .sec-label i{width:8px;height:8px;border-radius:50%;background:var(--leaf);display:inline-block}
-input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;font-size:15px;color:var(--text);min-height:40px;outline:none}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;font-size:16px;color:var(--text);min-height:40px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .hidden{display:none}
 .rating-pill{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1.5px solid var(--accent);padding:8px 14px;font-weight:600;border-radius:999px;margin-bottom:12px;font-family:var(--font-serif)}
@@ -129,7 +129,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .entry-top{display:flex;justify-content:space-between;gap:8px}
 .entry-name{font-weight:600;font-size:15px}
 .entry-sub{color:var(--dim);font-size:13px}
-.del-x{background:none;border:none;color:var(--danger);font-size:17px;cursor:pointer;padding:2px 6px}
+.del-x{background:none;border:none;color:var(--text);font-size:24px;line-height:1;cursor:pointer;padding:6px 10px;min-width:40px;min-height:40px}
 .entry-edit{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .entry-edit input{width:76px}
 .entry-edit select{width:auto}
@@ -358,7 +358,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261205-1655';
+const APP_BUILD='20261205-1715';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -901,7 +901,7 @@ function editEntry(id){
   let h = '<div style="display:flex;justify-content:space-between;align-items:center"><h3>Edit entry</h3><button class="del-x" onclick="closeSheet()">✕</button></div>';
   h += '<div style="margin:8px 0"><label>Name</label><input id="eeName" type="text" value="' + esc(f.name) + '"></div>';
   h += '<div style="display:flex;gap:8px"><div style="flex:1"><label>Amount</label><input id="eeAmt" type="number" value="' + e.amount + '"></div><div><label>Unit</label><select id="eeUnit">' + uOpts + '</select></div><div><label>Meal</label><select id="eeMeal">' + mOpts + '</select></div></div>';
-  h += '<button class="pill" style="width:100%;justify-content:center;margin-top:14px" onclick="toggleEntryAdv()">Advanced: nutrients</button>';
+  h += '<button class="pill" style="width:100%;justify-content:center;margin-top:14px" onclick="toggleEntryAdv()">Advanced</button>';
   h += '<div id="eeAdv" style="display:none">';
   h += '<div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label>Serving size (g)</label><input id="eeServingG" type="number" value="' + (f.serving_g || 100) + '"></div><div style="flex:2"><label>Serving label</label><input id="eeServing" type="text" value="' + esc(f.serving || '') + '"></div></div>';
   h += '<p class="ai-note">Nutrient values are per 100 g. Changing the name, serving or nutrients saves this food as your own copy; the register entry stays unchanged.</p>';
