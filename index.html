@@ -821,7 +821,7 @@ function dietRating() {
   if (countDays === 0) return null;
   return Math.round((totalFrac / countDays) * 100) / 10;
 }
-function showRatingInfo() { openSheet("<h3>How your diet rating works</h3><p>Your rating scores every day you log, out of 10. It is based on nutrients, and each nutrient is scaled by its importance in an animal based diet. Protein, animal fat, vitamin B12, vitamin D, vitamin A, iron, zinc and choline count the most. The vitamins and minerals that support them count next. Fiber counts the least. Refined sugar works in reverse: staying under the sugar target earns its weight, while the natural sugars in milk and fruit have no limit. Plant fats count in reverse too, and sodium as well. Your rating is the average across every day you have logged.</p><button class=\"btn pill\" onclick=\"closeSheet()\">Close</button>"); }
+function showRatingInfo() { openSheet("<h3>How your diet rating works</h3><ul><li>Each day you log is scored on the nutrient density and bioavailability of what you ate: how much nutrition your food carries, and how much of it your body can actually use.</li><li>It also takes into account things that can interfere with nutrients, like anti-nutrients, which can block absorption.</li><li>Hitting your nutrient targets raises the day score, out of 10. Your rating is the average across every day you have logged.</li></ul><button class=\"btn pill\" onclick=\"closeSheet()\">Close</button>"); }
 
 function totalsForMode(date) {
   if (UI && UI.mode === '7day') {
