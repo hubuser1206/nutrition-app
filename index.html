@@ -363,7 +363,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261205-1910';
+const APP_BUILD='20261205-2015';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -2810,21 +2810,146 @@ async function aiCall(action, payload) {
   return (m && m.length) ? m[0] : null;
 }
 
+function simplifyFoodName(name) {
+  const stop = new Set(["curry", "stew", "soup", "salad", "sandwich", "wrap", "bowl", "pie", "casserole", "stir", "fry", "fried", "grilled", "baked", "roasted", "steamed", "smoked", "braised", "sauteed", "sauce", "gravy", "with", "and", "in", "on", "style", "dish", "meal", "plate", "fresh", "cooked", "homemade", "spicy", "creamy", "crispy", "stuffed", "glazed", "marinated", "seasoned", "mixed", "assorted", "fillet", "fillets", "boneless", "skinless"]);
+  const toks = String(name || "").toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  const core = toks.filter(t => !stop.has(t));
+  return (core.length ? core : toks);
+}
+
 async function aiMatchNameRemote(name) {
-  const local = aiMatchName(name);
-  if (local) return local;
+  const qStr = String(name || "").toLowerCase().trim();
+  const hasCooking = /grilled|roasted|baked|fried|cooked|steamed|boiled|scrambled|poached/.test(qStr);
+
+  if (!hasCooking) {
+    const lr0 = rankFoods(localFoods(), qStr);
+    if (lr0 && lr0.length) return preferCooked(lr0, name);
+  }
+
   try {
     const cands = await fetchCandidates(name);
     if (cands && cands.length) {
-      const ranked = rankFoods(cands, String(name || "").toLowerCase());
+      const ranked = rankFoods(cands, qStr);
       if (ranked && ranked.length) {
-        const f = ranked[0];
-        if (typeof cacheFood === "function") cacheFood(f, true);
-        return f;
+        const f = preferCooked(ranked, name);
+        if (f) {
+          if (typeof cacheFood === "function") cacheFood(f, true);
+          return f;
+        }
       }
     }
   } catch (e) {}
+
+  if (hasCooking) {
+    const lr0 = rankFoods(localFoods(), qStr);
+    if (lr0 && lr0.length) {
+      const f = preferCooked(lr0, name);
+      if (f && !(f.name || "").toLowerCase().includes("raw")) return f;
+    }
+  }
+
+  const core = simplifyFoodName(name);
+if (hasCooking) {
+    const cleanCore = core.join(" ");
+    if (cleanCore && cleanCore !== qStr) {
+      try {
+        const c3 = await fetchCandidates(cleanCore);
+        if (c3 && c3.length) {
+          const r3 = rankFoods(c3, cleanCore);
+          if (r3 && r3.length) {
+            const f = preferCooked(r3, name);
+            if (f) {
+              if (typeof cacheFood === "function") cacheFood(f, true);
+              return f;
+            }
+          }
+        }
+      } catch (e) {}
+      const lr3 = rankFoods(localFoods(), cleanCore);
+      if (lr3 && lr3.length) {
+        const f = preferCooked(lr3, name);
+        if (f) return f;
+      }
+    }
+  }
+  const tries = [];
+  if (core.length > 1) tries.push(core.join(" "));
+  core.forEach(t => { if (!tries.includes(t)) tries.push(t); });
+
+  for (const q of tries) {
+    if (!q || q === qStr) continue;
+    try {
+      const c2 = await fetchCandidates(q);
+      if (c2 && c2.length) {
+        const r2 = rankFoods(c2, q);
+        if (r2 && r2.length) {
+          const f = pickFallbackFood(r2, q);
+          if (f) {
+            if (typeof cacheFood === "function") cacheFood(f, true);
+            return f;
+          }
+        }
+      }
+    } catch (e) {}
+    const lr = rankFoods(localFoods(), q);
+    if (lr && lr.length) {
+      const f = pickFallbackFood(lr, q);
+      if (f) return f;
+    }
+  }
+
+
   return null;
+}
+
+function pickFallbackFood(ranked, q) {
+  if (!ranked || !ranked.length) return null;
+  const core = String(q || "").toLowerCase().split(/\s+/)[0];
+  const organsAndStrays = /liver|heart|feet|foot|gizzard|giblets|lung|kidney|tripe|tongue|brain|spleen|pancreas|thymus|testicle|spread|meatless|broth|stock|patty|tenders|nugget|ground|wing|neck|back/i;
+  
+  const matchesCore = ranked.filter(f => (f.name || "").toLowerCase().includes(core));
+  const pool = matchesCore.length ? matchesCore : ranked;
+
+  const wholePool = pool.filter(f => {
+    const n = (f.name || "").toLowerCase();
+    return n.startsWith("whole") && !organsAndStrays.test(n);
+  });
+  if (wholePool.length) return wholePool.find(f => /cooked|roasted/.test((f.name || "").toLowerCase())) || wholePool[0];
+
+  const cookedMuscle = pool.find(f => {
+    const n = (f.name || "").toLowerCase();
+    return (n.includes("cooked") || n.includes("roasted")) && !organsAndStrays.test(n);
+  });
+  if (cookedMuscle) return cookedMuscle;
+
+  const standardMuscle = pool.find(f => {
+    const n = (f.name || "").toLowerCase();
+    return (n.includes("breast") || n.includes("fillet") || n.includes("stewing")) && !organsAndStrays.test(n);
+  });
+  if (standardMuscle) return standardMuscle;
+
+  const nonOrgan = pool.find(f => !organsAndStrays.test((f.name || "").toLowerCase()));
+  if (nonOrgan) return nonOrgan;
+
+  return pool[0];
+}
+
+function preferCooked(ranked, query) {
+  if (!ranked || !ranked.length) return null;
+  const top = ranked[0];
+  const q = String(query || "").toLowerCase();
+  const wantsCooked = /grilled|roasted|baked|fried|cooked|steamed|boiled|scrambled|poached/.test(q);
+  
+  if (!wantsCooked) return top;
+  
+  const topName = (top.name || "").toLowerCase();
+  if (!topName.includes("raw")) return top;
+
+  const alt = ranked.find(f => { 
+    const n = (f.name || "").toLowerCase(); 
+    return (n.includes("cooked") || n.includes("roasted") || n.includes("grilled") || n.includes("baked")) && !n.includes("raw"); 
+  });
+  return alt || top;
 }
 
 function aiLoading(title, msg) {
