@@ -357,7 +357,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261205-1545';
+const APP_BUILD='20261205-1610';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -2642,6 +2642,23 @@ async function aiCall(action, payload) {
   return (m && m.length) ? m[0] : null;
 }
 
+async function aiMatchNameRemote(name) {
+  const local = aiMatchName(name);
+  if (local) return local;
+  try {
+    const cands = await fetchCandidates(name);
+    if (cands && cands.length) {
+      const ranked = rankFoods(cands, String(name || "").toLowerCase());
+      if (ranked && ranked.length) {
+        const f = ranked[0];
+        if (typeof cacheFood === "function") cacheFood(f, true);
+        return f;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
 function aiLoading(title, msg) {
   openSheet("<h3>" + esc(title) + "</h3><div class=\"ai-spin\"></div><p class=\"ai-note\">" + esc(msg) + "</p>");
 }
@@ -2901,16 +2918,17 @@ function aiPhotoLaunch(useCapture){
     const base64 = url.substring(commaIdx + 1);
 
     aiCall("photo", { image_base64: base64, mime: mime })
-      .then(res => {
+      .then(async res => {
         const items = (res && res.items) || [];
         if (!items.length) {
           aiSheetMsg("Photo", "No food recognised in that photo: try a closer, well-lit shot.");
           return;
         }
-        aiPending = items.map(it => {
-          const f = aiMatchName(it.name);
-          return f ? { kind: "food", foodId: f.id, name: f.name, grams: it.grams, meal: "snack" } : { kind: "skip", name: it.name, grams: it.grams };
-        });
+        aiPending = [];
+        for (const it of items) {
+          const f = await aiMatchNameRemote(it.name);
+          aiPending.push(f ? { kind: "food", foodId: f.id, name: f.name, grams: it.grams, meal: "snack" } : { kind: "skip", name: it.name, grams: it.grams });
+        }
         aiNotes = "Portions are estimates from the photo: adjust before saving.";
         aiShowConfirm("Photo: what I found");
       })
@@ -3005,14 +3023,14 @@ function aiAgentSend() {
   if (!text) return;
   aiLoading("Your day", "Reading your day…");
   aiCall("agent", { text: text })
-    .then(res => {
+    .then(async res => {
       aiPending = [];
       const skipped = [];
-      ((res && res.foods) || []).forEach(fd => {
-        const f = aiMatchName(fd.name);
+      for (const fd of ((res && res.foods) || [])) {
+        const f = await aiMatchNameRemote(fd.name);
         if (f) aiPending.push({ kind: "food", foodId: f.id, name: f.name, grams: fd.grams, meal: fd.meal || "snack" });
         else skipped.push(fd.name);
-      });
+      }
       ((res && res.habits) || []).forEach(h => {
         if (h.type === "sun") aiPending.push({ kind: "sun", minutes: h.minutes, tod: h.tod, exposure: h.exposure, spf: h.spf });
         else if (h.type === "grounding") aiPending.push({ kind: "grounding", minutes: h.minutes });
