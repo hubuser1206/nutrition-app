@@ -345,8 +345,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 .fn-legend-item{display:flex;align-items:center;gap:6px}
 .fn-legend-item i{display:block;width:24px;height:7px;border-radius:999px}
 .fn-row .bar{background:#d9cdaa}
-.fn-row .bar i.fnb{background:var(--surface)}
-.fn-row .bar i.fnb.good{background:var(--leaf)}
+.fn-row .bar i.fnb{background:#fff}
 .fn-row .bar i.fnb.over{background:var(--danger)}
 </style>
 </head>
@@ -373,7 +372,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261205-2205';
+const APP_BUILD='20261205-2225';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -1062,7 +1061,7 @@ saveDB();selFood=id;renderFoods();
 }
 let learnQuery="",learnCat="All",openComp=null;
 function legendHTML() {
-  return '<div class="fn-legend"><span class="fn-legend-item"><i style="background:var(--surface);border:1px solid var(--border)"></i>Under 90%</span><span class="fn-legend-item"><i style="background:var(--leaf)"></i>Good</span><span class="fn-legend-item"><i style="background:var(--danger)"></i>Too much</span></div>';
+  return '<div class="fn-legend"><span class="fn-legend-item"><i style="background:linear-gradient(90deg,#fff,var(--leaf));border:1px solid var(--border)"></i>0 to 100% of target</span><span class="fn-legend-item"><i style="background:var(--danger)"></i>Too much</span></div>';
 }
 
 function renderLearn() {
@@ -1317,10 +1316,16 @@ function fnRowHTML(k, totals) {
   let w = hasTarget ? Math.min(100, pct) : 0;
   let ul = NUT_UL[k];
   let isOver = ul && val >= ul;
-  let isGood = pct >= 90;
   let barCls = 'fnb';
+  let barBg = '';
   if (isOver) { barCls += ' over'; }
-  else if (isGood) { barCls += ' good'; }
+  else {
+    let t = hasTarget ? Math.min(100, pct) / 100 : 0;
+    let rr = Math.round(255 + (76 - 255) * t);
+    let gg = Math.round(255 + (122 - 255) * t);
+    let bb = Math.round(255 + (82 - 255) * t);
+    barBg = 'background:rgb(' + rr + ',' + gg + ',' + bb + ')';
+  }
   let pinHtml = '';
   let isOn = UI.pinned && UI.pinned.includes(k);
   let cls = isOn ? 'pin-btn on' : 'pin-btn';
@@ -1338,7 +1343,7 @@ function fnRowHTML(k, totals) {
     html += '<span class="sub-toggle fn-sub-toggle" id="fnsubtog-' + k + '" style="margin-left:auto" onclick="event.stopPropagation();toggleSqSub(\'' + k + '\')">' + (openSqSub === k ? '▴ subtypes' : '▾ subtypes') + '</span>';
   }
   html += '</div>';
-  html += '<span class="bar"><i class="' + barCls + '" style="width:' + w + '%"></i></span>';
+  html += '<span class="bar"><i class="' + barCls + '" style="width:' + w + '%' + (barBg ? ';' + barBg : '') + '"></i></span>';
   html += pinHtml;
   html += '</div>';
   return html;
