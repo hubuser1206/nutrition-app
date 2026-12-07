@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261207-1557';
+const APP_BUILD='20261207-1846';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -843,10 +843,9 @@ function dietRating() {
 }
 function sleepRating(){const ss=DB.sleeps||[];if(!ss.length)return null;let sum=0;ss.forEach(x=>{const h=parseFloat(x.hours)||0;sum+=Math.max(0,Math.min(10,10-1.5*Math.abs(h-8.5)))});return Math.round((sum/ss.length)*10)/10}
 function exerciseRating(){const es=DB.exercise||[];if(!es.length)return null;const start=dayKey(new Date(Date.now()-6*864e5));const tk=todayKey();const inWin=es.filter(e=>e.date>=start&&e.date<=tk);const days=new Set(inWin.map(e=>e.date)).size;const mins=inWin.reduce((a,e)=>a+(e.minutes||0),0);return Math.round((Math.min(days,5)+Math.min(mins,300)/60)*10)/10}
-function hydrationRating(){const w=DB.water||{};const days=Object.keys(w).filter(d=>(w[d]||0)>0);if(!days.length)return null;let sum=0;days.forEach(d=>{sum+=Math.min(10,w[d]/250)});return Math.round((sum/days.length)*10)/10}
-function overallRating(){const parts=[dietRating(),sleepRating(),exerciseRating(),hydrationRating()].filter(v=>v!==null&&v!==undefined);if(!parts.length)return null;return Math.round((parts.reduce((a,b)=>a+b,0)/parts.length)*10)/10}
+function overallRating(){const parts=[dietRating(),sleepRating(),exerciseRating()].filter(v=>v!==null&&v!==undefined);if(!parts.length)return null;return Math.round((parts.reduce((a,b)=>a+b,0)/parts.length)*10)/10}
 function showRatings(){
-  const rows=[['Overall','overall',overallRating()],['Diet','diet',dietRating()],['Sleep','sleep',sleepRating()],['Exercise','exercise',exerciseRating()],['Hydration','hydration',hydrationRating()]];
+  const rows=[['Overall','overall',overallRating()],['Diet','diet',dietRating()],['Sleep','sleep',sleepRating()],['Exercise','exercise',exerciseRating()]];
   let h='<h3>Your ratings</h3>';
   rows.forEach(rw=>{
     const v=rw[2]===null?'-':rw[2];
@@ -858,10 +857,9 @@ function showRatings(){
 function ratingInfo(kind){
   if(kind==='diet'){showRatingInfo();return}
   const info={
-    overall:['How your overall rating works',['Your overall rating is the average of your diet, sleep, exercise and hydration ratings.','Only ratings you have data for are counted, so the more areas you log, the fuller the picture.']],
+    overall:['How your overall rating works',['Your overall rating is the average of your diet, sleep and exercise ratings.','Only ratings you have data for are counted, so the more areas you log, the fuller the picture.']],
     sleep:['How your sleep rating works',['Each night you log is scored against 8.5 hours of sleep.','Every hour under or over 8.5 takes 1.5 points off that night, out of 10.','Your rating is the average across every night you have logged.']],
-    exercise:['How your exercise rating works',['Half the score comes from how many of the last 7 days had exercise logged. Five or more active days earns the full half.','The other half comes from total minutes over the last 7 days. 300 minutes or more earns the full half.','Out of 10.']],
-    hydration:['How your hydration rating works',['Each day you log water is scored against the 2,500 ml daily guide. Drinking the full amount earns 10, half the amount earns 5.','Your rating is the average across every day with water logged.']]
+    exercise:['How your exercise rating works',['Half the score comes from how many of the last 7 days had exercise logged. Five or more active days earns the full half.','The other half comes from total minutes over the last 7 days. 300 minutes or more earns the full half.','Out of 10.']]
   }[kind];
   if(!info)return;
   openSheet('<h3>'+info[0]+'</h3><ul>'+info[1].map(li=>'<li>'+li+'</li>').join('')+'</ul><button class="btn pill" onclick="showRatings()">Back</button>');
