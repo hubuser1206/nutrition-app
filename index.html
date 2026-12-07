@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261206-0215';
+const APP_BUILD='20261207-1557';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -581,6 +581,8 @@ function dayEntries(date){return DB.diary[date]||[]}
 function dayTotals(date){const t={};dayEntries(date).forEach(e=>{const f=foodById(e.foodId);if(!f)return;const fac=entryFactor(f,e.amount,e.unit);for(let k in f.nutrients){t[k]=(t[k]||0)+(f.nutrients[k]*fac)};if(DB.refinedSugar&&f.nutrients.sugar_g&&isRefinedSugarFood(f)){t.refined_sugar_g=(t.refined_sugar_g||0)+(f.nutrients.sugar_g*fac)}});return t}
 function setDate(v){curDate=v;renderDiary()}
 function diaryDay(n){let d=new Date(curDate+'T12:00:00');d.setDate(d.getDate()+n);curDate=dayKey(d);renderDiary()}
+function dayLabel(k){if(k===todayKey())return "Today";const d=new Date(k+'T12:00:00');const y=new Date(todayKey()+'T12:00:00');const diff=Math.round((d-y)/(1000*60*60*24));if(diff===-1)return "Yesterday";if(diff===1)return "Tomorrow";return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+function dayNavHTML(){const isNotToday=curDate!==todayKey();return `<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px"><button class="pill" onclick="diaryDay(-1)" aria-label="Previous day">&#8249;</button><div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-weight:600;font-size:14px">${dayLabel(curDate)}</span><input type="date" id="dayPick" value="${curDate}" onchange="if(this.value)setDate(this.value)" style="font-size:16px;padding:6px 8px;border-radius:8px"></div><button class="pill" onclick="diaryDay(1)" aria-label="Next day">&#8250;</button>${isNotToday?`<button class="pill" onclick="setDate(todayKey())" style="font-size:13px;padding:6px 10px">Today</button>`:''}</div>`}
 function addWater(ml){let k=curDate;DB.water[k]=Math.max(0,(DB.water[k]||0)+ml);saveDB();renderDiary()}
 function renderFoodResults(){
 let q=(document.getElementById("fSearch")?.value||"").toLowerCase();
@@ -905,7 +907,7 @@ function go(v){curView=v;document.querySelectorAll('.view').forEach(e=>{e.style.
 function openSheet(html){const r=document.getElementById('sheetRoot');if(r)r.innerHTML='<div class="sheet-overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet">'+html+'</div></div>'}
 function closeSheet(){curSheet=null;const r=document.getElementById('sheetRoot');if(r)r.innerHTML=''}
 
-function renderDiary(){let e=document.getElementById('view-diary');e.innerHTML=topHTML()+intakeHTML()+todayEntriesHTML()+diaryNavHTML();if(window._diaryFocusSearch){let s=document.getElementById('fSearch');if(s){s.value=window._diaryQuery||'';s.focus()}window._diaryFocusSearch=false}if(window.pendingFood){selFoodId=pendingFood;pendingFood=null;let pf=foodById(selFoodId),sn=document.getElementById('selFoodName');if(sn&&pf)sn.textContent=pf.name}}
+function renderDiary(){let e=document.getElementById('view-diary');e.innerHTML=dayNavHTML()+topHTML()+intakeHTML()+todayEntriesHTML()+diaryNavHTML();if(window._diaryFocusSearch){let s=document.getElementById('fSearch');if(s){s.value=window._diaryQuery||'';s.focus()}window._diaryFocusSearch=false}if(window.pendingFood){selFoodId=pendingFood;pendingFood=null;let pf=foodById(selFoodId),sn=document.getElementById('selFoodName');if(sn&&pf)sn.textContent=pf.name}}
 function topHTML(){let r=overallRating(),rk=r===null?'-':r,d=curDate,tk=todayKey(),yd=dayKey(new Date(Date.now()-864e5)),dl=d===tk?'Today':d===yd?'Yesterday':d;return`<div class="rating-pill" onclick="showRatings()" style="cursor:pointer">Overall rating&nbsp; <b>${rk}</b><span> / 10</span></div><div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2 class="serif" style="font-family:var(--font-serif)">What did you eat?</h2><div style="display:flex;gap:8px"><button class="pill" onclick="showAddMenu()" aria-label="Add" title="Add">+</button><button class="pill gold" onclick="aiAgentOpen()" aria-label="Tell me about your day" title="Tell me about your day"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M18.8 1.8 L19.6 4.4 L22.2 5.2 L19.6 6.0 L18.8 8.6 L18.0 6.0 L15.4 5.2 L18.0 4.4 Z"/></svg></button></div><input type="file" id="aiPhotoFile" accept="image/*" style="display:none" onchange="aiPhotoPick(this)"></div><div class="search" style="margin-top:12px"><span>⌕</span><input id="fSearch" placeholder="Search — egg, salmon, milk, oats..." value="${esc(window._diaryQuery||'')}" oninput="window._diaryQuery=this.value;renderFoodResults()"></div><div id="fResults"></div><div class="sel-block"><div class="sel-name" id="selFoodName"></div><div class="sel-row"><input type="number" id="fAmt" value="100"><select id="fUnit"><option value="g">g</option><option value="kg">kg</option><option value="oz">oz</option><option value="lb">lb</option><option value="ml">ml</option><option value="L">L</option><option value="fl oz">fl oz</option><option value="cup">cup</option><option value="tbsp">tbsp</option><option value="tsp">tsp</option><option value="serving">serving</option></select><select id="fMeal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option></select><button class="pill solid" onclick="addEntry()">Add</button></div></div><div class="caption">Values: USDA &amp; Open Food Facts</div></div><div class="log-unit"><div class="log-cap">Log</div><div class="log-grid"><button class="log-cell" onclick="showLog('exercise')"><span class="log-ico"><svg viewBox="0 0 24 24"><path d="M2.8 9.6h2.2v4.8H2.8zM5 7.4h2.4v9.2H5zM16.6 7.4H19v9.2h-2.4zM19 9.6h2.2v4.8H19zM7.4 10.9h9.2v2.2H7.4z"/></svg></span><span>Exercise</span></button><button class="log-cell" onclick="showLog('sleep')"><span class="log-ico"><svg viewBox="0 0 24 24"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 0 0 11.1 11.1z"/></svg></span><span>Sleep</span></button><button class="log-cell" onclick="showLog('water')"><span class="log-ico"><svg viewBox="0 0 24 24"><path d="M12 2C12 2 5 10.2 5 15a7 7 0 0 0 14 0C19 10.2 12 2 12 2Z"/></svg></span><span>Water</span></button><button class="log-cell" onclick="showLog('fast')"><span class="log-ico">⏱︎</span><span>Fast</span></button></div></div>`}
 function diaryNavHTML(){let ff=frequentFoods(),ffs=ff.map(x=>`<button class="freq-chip" onclick="quickLog('${x.food.id}',${x.amount},'${x.unit}','${x.meal}')">${esc(x.food.name)} · ${x.amount} ${x.unit} · ×${x.count}</button>`).join('');return`${ff.length?`<div class="freq-label">Frequent: one tap re-logs your usual amount</div><div class="freq-row">${ffs}</div>`:''}<button class="browse-link" onclick="go('foods')">Browse all ${REGISTER_COUNT} foods</button>`}
 function frequentFoods(){let m={};Object.values(DB.diary).forEach(arr=>{if(Array.isArray(arr))arr.forEach(e=>{if(!m[e.foodId])m[e.foodId]={count:0,amount:e.amount,unit:e.unit,meal:e.meal};m[e.foodId].count++;m[e.foodId].amount=e.amount;m[e.foodId].unit=e.unit;m[e.foodId].meal=e.meal})});return Object.keys(m).map(id=>{let f=foodById(id);return f?{food:f,count:m[id].count,amount:m[id].amount,unit:m[id].unit,meal:m[id].meal}:null}).filter(Boolean).sort((a,b)=>b.count-a.count).slice(0,6)}
@@ -2676,7 +2678,7 @@ function accountCardHTML() {
   return `<div class="card"><h4 class="block-h">Account</h4><p style="margin-top:0">Signed in as ${emailEsc}</p><p style="color:var(--dim)">Last synced: ${when}</p>${errorLine}<button class="pill" onclick="accountSyncNow()">Sync now</button><button class="pill" style="margin-left:8px" onclick="accountSignOut()">Sign out</button></div>`;
 }
 
-let aiPending = []; let aiNotes = ""; let aiTitle = "";
+let aiPending = []; let aiNotes = ""; let aiTitle = ""; let aiTargetDate = null;
 
 const STRIPE_LINK_MONTHLY = "";
 const STRIPE_LINK_YEARLY = "";
@@ -3024,6 +3026,7 @@ function aiShowConfirm(title) {
   });
 
   if (hasValid) {
+    html += "<div style=\"margin:16px 0 0\"><label style=\"display:block;margin-bottom:6px;font-weight:600\">Day</label><input type=\"date\" id=\"aiDate\" value=\"" + (aiTargetDate || curDate) + "\" style=\"width:100%;padding:8px;border-radius:8px;font-size:16px\"></div>";
     if (firstFoodMealFound) {
     const meals = ["breakfast", "lunch", "dinner", "snack"];
     html += "<div style=\"margin:16px 0\"><label style=\"display:block;margin-bottom:6px;font-weight:600\">Meal</label><select id=\"aiMeal\" style=\"width:100%;padding:8px;border-radius:8px\">";
@@ -3066,19 +3069,24 @@ function aiSetVal(i, v) {
 }
 
 function aiDelLine(i) {
+  const de = document.getElementById("aiDate");
+  if (de && /^\d{4}-\d{2}-\d{2}$/.test(de.value)) aiTargetDate = de.value;
   aiPending.splice(i, 1);
   aiShowConfirm(aiTitle);
 }
 
 function aiApply() {
+  const dateEl = document.getElementById("aiDate");
+  let dk = (dateEl && /^\d{4}-\d{2}-\d{2}$/.test(dateEl.value)) ? dateEl.value : (aiTargetDate || curDate);
+  const anchor = dk === todayKey() ? Date.now() : new Date(dk + 'T12:00:00').getTime();
   const mealSel = document.getElementById("aiMeal");
   const meal = mealSel ? mealSel.value : "snack";
-  if (!DB.diary[curDate]) {
-    DB.diary[curDate] = [];
+  if (!DB.diary[dk]) {
+    DB.diary[dk] = [];
   }
   aiPending.forEach(line => {
     if (line.kind === "food") {
-      DB.diary[curDate].push({
+      DB.diary[dk].push({
         id: uid(),
         foodId: line.foodId,
         amount: line.grams,
@@ -3097,7 +3105,7 @@ function aiApply() {
         nutrients: line.nutrients
       };
       DB.foods.push(nf);
-      DB.diary[curDate].push({
+      DB.diary[dk].push({
         id: uid(),
         foodId: nf.id,
         amount: line.grams,
@@ -3108,7 +3116,7 @@ function aiApply() {
       const iu = Math.round(line.minutes * 800 * line.tod * line.exposure * line.spf / 10) * 10;
       DB.suns.push({
         id: uid(),
-        date: curDate,
+        date: dk,
         minutes: line.minutes,
         tod: line.tod,
         exposure: line.exposure,
@@ -3118,25 +3126,25 @@ function aiApply() {
     } else if (line.kind === "grounding") {
       DB.grounds.push({
         id: uid(),
-        start: Date.now() - line.minutes * 60000,
-        end: Date.now(),
-        date: curDate,
+        start: anchor - line.minutes * 60000,
+        end: anchor,
+        date: dk,
         minutes: line.minutes
       });
     } else if (line.kind === "water") {
-      DB.water[curDate] = (DB.water[curDate] || 0) + line.ml;
+      DB.water[dk] = (DB.water[dk] || 0) + line.ml;
     } else if (line.kind === "fast") {
       DB.fasts.push({
         id: uid(),
-        start: Date.now() - line.hours * 3600000,
-        end: Date.now()
+        start: anchor - line.hours * 3600000,
+        end: anchor
       });
-        } else if (line.kind === "exercise") {
+    } else if (line.kind === "exercise") {
       if (!DB.exercise) DB.exercise = [];
       const typeMap = { gym: "Gym", walk: "Walk", run: "Run", other: "Other" };
       DB.exercise.push({
         id: uid(),
-        date: curDate,
+        date: dk,
         type: typeMap[line.exKind] || "Other",
         label: "",
         minutes: Math.round(line.minutes),
@@ -3145,14 +3153,16 @@ function aiApply() {
       });
     } else if (line.kind === "steps") {
       if (!DB.steps) DB.steps = {};
-      DB.steps[curDate] = Math.round(line.steps);
+      DB.steps[dk] = Math.round(line.steps);
     } else if (line.kind === "weight") {
-      upsertWeight(curDate, line.kg);
+      upsertWeight(dk, line.kg);
     } else if (line.kind === "skip") {
       // do nothing
     }
   });
   aiPending = [];
+  aiTargetDate = null;
+  curDate = dk;
   saveDB();
   closeSheet();
   renderDiary();
@@ -3230,6 +3240,7 @@ function aiPhotoLaunch(useCapture){
           return;
         }
         aiPending = [];
+        aiTargetDate = curDate;
         for (const it of items) {
           const f = await aiMatchNameRemote(it.name);
           aiPending.push(f ? { kind: "food", foodId: f.id, name: f.name, grams: it.grams, meal: "snack" } : { kind: "skip", name: it.name, grams: it.grams });
@@ -3316,7 +3327,7 @@ function aiAddEstimate() {
 
 function aiAgentOpen() {
   let html = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Tell me about your day</h3><button onclick="closeSheet()" style="background:none;border:none;font-size:18px;cursor:pointer">✕</button></div>`;
-  html += `<p class="ai-note">Describe food, sun, grounding, water, fasting, exercise, steps and weight in plain words: e.g. “shirtless in the garden for 2 hours, big bowl of strawberries, two glasses of water, gym for 45 minutes, 8,000 steps.”</p>`;
+  html += `<p class="ai-note">Describe food, sun, grounding, water, fasting, exercise, steps and weight in plain words: e.g. “shirtless in the garden for 2 hours, big bowl of strawberries, two glasses of water, gym for 45 minutes, 8,000 steps.” You can describe another day too: start with “Yesterday…” or “Tomorrow…” and it lands on that day.</p>`;
   html += `<textarea id="aiDayText" class="ai-textarea" rows="4" placeholder="Today I…"></textarea>`;
   html += `<button class="btn full pill solid" onclick="aiAgentSend()">Read my day</button>`;
   openSheet(html);
@@ -3327,9 +3338,10 @@ function aiAgentSend() {
   const text = ta ? ta.value.trim() : "";
   if (!text) return;
   aiLoading("Your day", "Reading your day…");
-  aiCall("agent", { text: text })
+  aiCall("agent", { text: text, today: todayKey(), viewDate: curDate })
     .then(async res => {
       aiPending = [];
+      aiTargetDate = (res && /^\d{4}-\d{2}-\d{2}$/.test(res.date || "")) ? res.date : curDate;
       const skipped = [];
       for (const fd of ((res && res.foods) || [])) {
         const f = await aiMatchNameRemote(fd.name);
