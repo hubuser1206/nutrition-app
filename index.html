@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261209-0115';
+const APP_BUILD='20261209-0140';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -2330,8 +2330,12 @@ function aboutLogFood(i, btn) {
   }
 }
 
+function ovNavHTML(){const isNotToday=curDate!==todayKey();return `<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px"><button class="pill" onclick="ovDay(-1)" aria-label="Previous day">&#8249;</button><div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-weight:600;font-size:14px">${dayLabel(curDate)}</span><input type="date" id="ovDayPick" value="${curDate}" onchange="if(this.value)ovSetDate(this.value)" style="font-size:16px;padding:6px 8px;border-radius:8px"></div><button class="pill" onclick="ovDay(1)" aria-label="Next day">&#8250;</button>${isNotToday?`<button class="pill" onclick="ovSetDate(todayKey())" style="font-size:13px;padding:6px 10px">Today</button>`:''}</div>`}
+function ovDay(n){let d=new Date(curDate+'T12:00:00');d.setDate(d.getDate()+n);curDate=dayKey(d);renderOverview()}
+function ovSetDate(v){if(v){curDate=v;renderOverview()}}
 function renderOverview() {
   let html = '<h2 class="serif" style="margin:4px 0 14px">Overview</h2>';
+  html += ovNavHTML();
   
   let rating = overallRating();
   let rDisplay = rating !== null ? rating : '-';
@@ -2342,10 +2346,10 @@ function renderOverview() {
   html += '<div style="color:var(--dim);font-size:13px">' + streak + '-day logging streak</div>';
   html += '</div>';
 
-  let totals = totalsForMode(todayKey());
+  let totals = totalsForMode(curDate);
   let cTarget = DB.targets.energy_kcal || 0;
   let cEaten = totals.energy_kcal || 0;
-  let burn = exerciseBurnForDate(todayKey());
+  let burn = exerciseBurnForDate(curDate);
   let effTarget = cTarget + burn;
   let cHtml = '';
   if (cTarget > 0) {
@@ -2354,7 +2358,7 @@ function renderOverview() {
     cHtml = '<strong>' + Math.round(cEaten) + ' kcal</strong> eaten (no calorie target set)';
   }
 
-  let summary = exerciseSummaryForDate(todayKey());
+  let summary = exerciseSummaryForDate(curDate);
   let exHtml = '';
   if (burn > 0) {
     if (summary) {
@@ -2371,10 +2375,10 @@ function renderOverview() {
       }
     }
   } else {
-    exHtml = 'No exercise logged today yet.';
+    exHtml = curDate === todayKey() ? 'No exercise logged today yet.' : 'No exercise logged for this day.';
   }
 
-  html += '<div class="card"><h4 class="block-h">Today at a glance</h4>';
+  html += '<div class="card"><h4 class="block-h">' + dayLabel(curDate) + ' at a glance</h4>';
   html += '<div style="margin-bottom:10px">' + cHtml + '</div>';
   html += maintenanceLineHTML(cEaten);
   html += '<div style="color:var(--dim);font-size:13px;margin-bottom:10px">' + exHtml + '</div>';
