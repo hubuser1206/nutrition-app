@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261208-1945';
+const APP_BUILD='20261208-2005';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -3302,28 +3302,16 @@ function aiSearchAsk() {
   const inp = document.getElementById("fSearch");
   const q = inp ? inp.value.trim() : "";
   if (!q) return;
-  aiLoading("Ask AI", "Thinking…");
-  const candidates = rankFoods(localFoods(), q.toLowerCase()).slice(0, 12).map(f => f.name);
-  aiCall("search", { query: q, candidates: candidates })
+  aiLoading("Ask AI", "Researching that live…");
+  aiCall("search", { query: q, candidates: [] })
     .then(res => {
-      const matches = (res && res.matches) || [];
       aiLastEstimate = (res && res.estimate) || null;
-      if (matches.length) {
-        let html = `<h3>AI matches</h3><p class="ai-note">From your register: tap one to select it.</p>`;
-        matches.forEach(name => {
-          const f = localFoods().find(x => x.name === name);
-          if (f) {
-            html += `<button class="ai-result" onclick="aiPickMatch('${f.id}')">${esc(f.name)}${foodSourceHTML(f)}</button>`;
-          }
-        });
-        html += `<button class="btn full pill" onclick="closeSheet()">Close</button>`;
-        openSheet(html);
-        return;
-      }
       if (aiLastEstimate) {
         const n = aiLastEstimate.per100g || {};
-        let html = `<h3>Not in the register</h3>`;
-        html += `<p>AI estimate for <b>${esc(aiLastEstimate.name)}</b>: per 100 g: ${Math.round(n.energy_kcal || 0)} kcal · P ${n.protein_g || 0} g · C ${n.carbs_g || 0} g · F ${n.fat_g || 0} g</p>`;
+        let html = `<h3>${esc(aiLastEstimate.name)}</h3>`;
+        html += `<p class="ai-note">Worked out by the AI just now: no database entry involved.</p>`;
+        html += `<p>Per 100 g: ${Math.round(n.energy_kcal || 0)} kcal · P ${n.protein_g || 0} g · C ${n.carbs_g || 0} g · F ${n.fat_g || 0} g</p>`;
+        html += `<p class="ai-note">Fiber ${n.fiber_g || 0} g · Sugar ${n.sugar_g || 0} g · Sodium ${n.sodium_mg || 0} mg</p>`;
         html += `<span class="src-tag src-ai">Source: AI estimate</span>`;
         if (aiLastEstimate.note) {
           html += `<p class="ai-note">${esc(aiLastEstimate.note)}</p>`;
@@ -3333,7 +3321,7 @@ function aiSearchAsk() {
         openSheet(html);
         return;
       }
-      aiSheetMsg("Ask AI", "The AI couldn't find that in the register either. Try a different description, or add it as a custom food.");
+      aiSheetMsg("Ask AI", "The AI couldn't work that one out. Try describing it differently, or add it as a custom food.");
     })
     .catch(err => aiSheetMsg("Ask AI", err.message));
 }
