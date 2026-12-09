@@ -353,7 +353,6 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <button class="tab active" data-view="diary" onclick="go('diary')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.2 12a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0 -17.6 0M6.8 12a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0"/></svg><span>Log</span></button>
 <button class="tab" data-view="overview" onclick="go('overview')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 12h3.4v7H4zM10.3 5.5h3.4V19h-3.4zM16.6 9H20v10h-3.4z"/></svg><span>Overview</span></button>
 <button class="tab" data-view="learn" onclick="go('learn')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 6.2C10.2 4.6 7.9 4.1 4 4.1v13.6c3.9 0 6.2.5 8 2.1 1.8-1.6 4.1-2.1 8-2.1V4.1c-3.9 0-6.2.5-8 2.1zM11.4 6.2h1.2v13.6h-1.2z"/></svg><span>Index</span></button>
-<button class="tab" data-view="exercise" onclick="go('exercise')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M2.8 9.6h2.2v4.8H2.8zM5 7.4h2.4v9.2H5zM16.6 7.4H19v9.2h-2.4zM19 9.6h2.2v4.8H19zM7.4 10.9h9.2v2.2H7.4z"/></svg><span>Exercise</span></button>
 <button class="tab tab-settings" onclick="go('settings')" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.04.64.09.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>Settings</span></button>
 </div>
 <main>
@@ -361,7 +360,6 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <section id="view-diary" class="view"></section>
 <section id="view-foods" class="view" style="display:none"></section>
 <section id="view-learn" class="view" style="display:none"></section>
-<section id="view-exercise" class="view" style="display:none"></section>
 <section id="view-settings" class="view" style="display:none"></section>
 </main>
 </div>
@@ -369,7 +367,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261208-2030';
+const APP_BUILD='20261208-2305';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -900,7 +898,7 @@ function updatePlusBadge() {
     document.body.classList.toggle('plus-on', !!(typeof UI !== 'undefined' && UI && UI.plusActive));
   }
 }
-function go(v){curView=v;document.querySelectorAll('.view').forEach(e=>{e.style.display='none';e.classList.remove('view-enter');});const el=document.getElementById('view-'+v);if(el){el.style.display='';void el.offsetWidth;el.classList.add('view-enter');}const tv=v==='foods'?'diary':v;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.getAttribute('data-view')===tv));const fn={overview:renderOverview,diary:renderDiary,foods:renderFoods,learn:renderLearn,exercise:renderExercise,settings:renderSettings}[v];if(typeof fn==='function')fn();window.scrollTo(0,0);updatePlusBadge()}
+function go(v){curView=v;document.querySelectorAll('.view').forEach(e=>{e.style.display='none';e.classList.remove('view-enter');});const el=document.getElementById('view-'+v);if(el){el.style.display='';void el.offsetWidth;el.classList.add('view-enter');}const tv=v==='foods'?'diary':v;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.getAttribute('data-view')===tv));const fn={overview:renderOverview,diary:renderDiary,foods:renderFoods,learn:renderLearn,settings:renderSettings}[v];if(typeof fn==='function')fn();window.scrollTo(0,0);updatePlusBadge()}
 function openSheet(html){const r=document.getElementById('sheetRoot');if(r)r.innerHTML='<div class="sheet-overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet">'+html+'</div></div>'}
 function closeSheet(){curSheet=null;const r=document.getElementById('sheetRoot');if(r)r.innerHTML=''}
 
@@ -2082,6 +2080,54 @@ function nsquareHTML(k, totals, opts) {
   return html;
 }
 
+const EX_MET = {
+  Walk: { low: 2.8, med: 3.5, high: 5.0 },
+  Run: { low: 8.0, med: 10.0, high: 12.0 },
+  Gym: { low: 3.5, med: 5.0, high: 6.0 },
+  Bike: { low: 4.0, med: 7.0, high: 10.0 },
+  Swim: { low: 5.0, med: 7.0, high: 9.5 },
+  Sports: { low: 4.5, med: 6.5, high: 8.5 },
+  Other: { low: 3.0, med: 4.5, high: 6.0 }
+};
+
+function exerciseKcalForEntry(e) {
+  if (!e || !e.minutes || e.minutes <= 0) return 0;
+  const weightKg = (UI && UI.profile && typeof UI.profile.weight === 'number' && UI.profile.weight > 0) ? UI.profile.weight : 70;
+  const type = EX_MET[e.type] ? e.type : 'Other';
+  const intensity = (e.intensity === 'low' || e.intensity === 'high') ? e.intensity : 'med';
+  const met = EX_MET[type][intensity];
+  return met * weightKg * (e.minutes / 60);
+}
+
+function exerciseBurnForDate(dateKey) {
+  let calcSum = 0;
+  if (Array.isArray(DB.exercise)) {
+    for (const entry of DB.exercise) {
+      if (entry.date === dateKey) {
+        calcSum += exerciseKcalForEntry(entry);
+      }
+    }
+  }
+  const importOut = (DB.energyOut && typeof DB.energyOut[dateKey] === 'number') ? DB.energyOut[dateKey] : 0;
+  return Math.round(Math.max(calcSum, importOut));
+}
+
+function exerciseSummaryForDate(dateKey) {
+  if (!Array.isArray(DB.exercise)) return '';
+  const parts = [];
+  for (const entry of DB.exercise) {
+    if (entry.date === dateKey) {
+      let name = entry.type;
+      if (entry.type === 'Other' && entry.label && entry.label.trim() !== '') {
+        name = entry.label.trim();
+      }
+      const mins = entry.minutes || 0;
+      parts.push(`${name} ${mins} min`);
+    }
+  }
+  return parts.join(' · ');
+}
+
 function renderOverview() {
   let html = '<h2 class="serif" style="margin:4px 0 14px">Overview</h2>';
   
@@ -2097,15 +2143,38 @@ function renderOverview() {
   let totals = totalsForMode(todayKey());
   let cTarget = DB.targets.energy_kcal || 0;
   let cEaten = totals.energy_kcal || 0;
+  let burn = exerciseBurnForDate(todayKey());
+  let effTarget = cTarget + burn;
   let cHtml = '';
   if (cTarget > 0) {
-    cHtml = '<strong>' + Math.round(cEaten) + ' kcal</strong> eaten of ' + Math.round(cTarget) + ' kcal target';
+    cHtml = '<strong>' + Math.round(cEaten) + ' kcal</strong> eaten of ' + Math.round(effTarget) + ' kcal target';
   } else {
     cHtml = '<strong>' + Math.round(cEaten) + ' kcal</strong> eaten (no calorie target set)';
   }
 
+  let summary = exerciseSummaryForDate(todayKey());
+  let exHtml = '';
+  if (burn > 0) {
+    if (summary) {
+      if (cTarget > 0) {
+        exHtml = 'Exercise: ' + esc(summary) + ' · +' + burn + ' kcal added to target';
+      } else {
+        exHtml = 'Exercise: ' + esc(summary) + ' · burned about ' + burn + ' kcal';
+      }
+    } else {
+      if (cTarget > 0) {
+        exHtml = 'Active energy: +' + burn + ' kcal added to target';
+      } else {
+        exHtml = 'Active energy: burned about ' + burn + ' kcal';
+      }
+    }
+  } else {
+    exHtml = 'No exercise logged today yet.';
+  }
+
   html += '<div class="card"><h4 class="block-h">Today at a glance</h4>';
   html += '<div style="margin-bottom:10px">' + cHtml + '</div>';
+  html += '<div style="color:var(--dim);font-size:13px;margin-bottom:10px">' + exHtml + '</div>';
 
   let macros = [
     { k: 'protein_g', label: 'Protein' },
@@ -3704,170 +3773,6 @@ function plusCardHTML() {
 
 function appleHealthCardHTML() {
   return '<div class="card"><h4 class="block-h">Apple Health</h4><p style="color:var(--dim);margin-top:0">Import an Apple Health export to bring in your weight, steps, active energy and workouts. In the Health app: profile picture -> Export All Health Data, then pick the export.xml file here. XML files only - the .zip itself is not supported, unzip it first.</p><input type="file" accept=".xml" onchange="importAppleHealth(event)"></div>';
-}
-
-function exWeekRange() {
-  const d = new Date();
-  const day = d.getDay();
-  const diffToMon = day === 0 ? -6 : 1 - day;
-  const mon = new Date(d);
-  mon.setDate(d.getDate() + diffToMon);
-  const sun = new Date(mon);
-  sun.setDate(mon.getDate() + 6);
-  return { start: dayKey(mon), end: dayKey(sun) };
-}
-
-function exerciseStreak() {
-  let streak = 0;
-  const d = new Date();
-  let k = dayKey(d);
-  let hasToday = (DB.exercise || []).some(e => e.date === k) || (DB.steps && DB.steps[k] > 0);
-  
-  if (!hasToday) {
-    d.setDate(d.getDate() - 1);
-    k = dayKey(d);
-    let hasYesterday = (DB.exercise || []).some(e => e.date === k) || (DB.steps && DB.steps[k] > 0);
-    if (!hasYesterday) return 0;
-  }
-
-  while (true) {
-    let active = (DB.exercise || []).some(e => e.date === k) || (DB.steps && DB.steps[k] > 0);
-    if (active) {
-      streak++;
-      d.setDate(d.getDate() - 1);
-      k = dayKey(d);
-    } else {
-      break;
-    }
-  }
-  return streak;
-}
-
-function renderExercise() {
-  const tKey = todayKey();
-  const range = exWeekRange();
-  const entries = DB.exercise || [];
-  
-  const weekEntries = entries.filter(e => e.date >= range.start && e.date <= range.end);
-  const gymCount = weekEntries.filter(e => e.type === 'Gym').length;
-  const walkDays = new Set(weekEntries.filter(e => e.type === 'Walk').map(e => e.date)).size;
-  const totalMin = weekEntries.reduce((sum, e) => sum + (e.minutes || 0), and => sum, 0); // wait, sum accumulator
-  const totalMinSum = weekEntries.reduce((sum, e) => sum + (e.minutes || 0), 0);
-  const streak = exerciseStreak();
-  const energyToday = DB.energyOut && DB.energyOut[tKey];
-  const stepsToday = (DB.steps && DB.steps[tKey]) || 0;
-
-  const sortedHistory = [...entries].reverse().slice(0, 30);
-
-  let historyHtml = '';
-  if (sortedHistory.length === 0) {
-    historyHtml = '<p style="color:var(--dim)">No workouts logged yet.</p>';
-  } else {
-    historyHtml = sortedHistory.map(e => {
-      const displayLabel = (e.type === 'Other' && e.label) ? e.label : e.type;
-      const minStr = (e.minutes ? ' - ' + e.minutes + ' min' : '');
-      const intStr = e.intensity ? ' - ' + e.intensity : '';
-      return `<div class="ex-row"><span>${esc(e.date)} - ${esc(displayLabel)}${minStr}${intStr}</span><button class="pill" style="padding:4px 10px;min-height:32px" onclick="delExercise('${e.id}')">Delete</button></div>`;
-    }).join('');
-  }
-
-  let energyRowHtml = '';
-  if (energyToday !== undefined) {
-    energyRowHtml = `<div class="ov-row"><span>Active energy today</span><strong>${fmt(energyToday)} kcal</strong></div>`;
-  }
-
-  const html = `
-<h2 class="serif" style="margin:4px 0 14px">Exercise</h2>
-<div class="card">
-  <h3 style="margin-top:0">This week</h3>
-  <div class="ov-row"><span>Gym sessions</span><strong>${gymCount} / 4</strong></div>
-  <div class="ov-row"><span>Walk days</span><strong>${walkDays} / 7</strong></div>
-  <div class="ov-row"><span>Active minutes</span><strong>${totalMinSum} min</strong></div>
-  <div class="ov-row"><span>Activity streak</span><strong>${streak} days</strong></div>
-  ${energyRowHtml}
-</div>
-
-<div class="card">
-  <h3 style="margin-top:0">Log a workout</h3>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-    <input type="date" id="exDate" value="${tKey}">
-    <select id="exType">
-      <option value="Gym">Gym</option>
-      <option value="Walk">Walk</option>
-      <option value="Run">Run</option>
-      <option value="Other">Other</option>
-    </select>
-    <input type="text" id="exLabel" placeholder="Label (for Other)" style="flex:1;min-width:120px">
-    <input type="number" id="exMin" placeholder="Minutes" style="width:100px">
-    <select id="exInt">
-      <option value="">Intensity</option>
-      <option value="low">Low</option>
-      <option value="med">Medium</option>
-      <option value="high">High</option>
-    </select>
-    <button class="pill solid" onclick="addExercise()">Add</button>
-  </div>
-</div>
-
-<div class="card">
-  <h3 style="margin-top:0">Steps today</h3>
-  <div style="margin-bottom:8px;"><span class="big-num">${fmt(stepsToday)}</span> steps</div>
-  <div style="display:flex;gap:8px;align-items:center;">
-    <input type="number" id="exSteps" value="${stepsToday}" style="width:140px">
-    <button class="pill" onclick="saveStepsToday()">Save steps</button>
-  </div>
-</div>
-
-<div class="card">
-  <h3 style="margin-top:0">History</h3>
-  ${historyHtml}
-</div>
-  `;
-
-  document.getElementById('view-exercise').innerHTML = html;
-}
-
-function addExercise() {
-  const dateInput = document.getElementById('exDate');
-  const typeInput = document.getElementById('exType');
-  const labelInput = document.getElementById('exLabel');
-  const minInput = document.getElementById('exMin');
-  const intInput = document.getElementById('exInt');
-
-  const minutes = parseFloat(minInput.value);
-  if (!(minutes > 0)) return;
-
-  const entry = {
-    id: uid(),
-    date: dateInput.value || todayKey(),
-    type: typeInput.value,
-    label: labelInput.value.trim(),
-    minutes: Math.round(minutes),
-    intensity: intInput.value || null,
-    src: 'manual'
-  };
-
-  if (!DB.exercise) DB.exercise = [];
-  DB.exercise.push(entry);
-  saveDB();
-  renderExercise();
-}
-
-function delExercise(id) {
-  if (!DB.exercise) return;
-  DB.exercise = DB.exercise.filter(e => e.id !== id);
-  saveDB();
-  renderExercise();
-}
-
-function saveStepsToday() {
-  const stepsInput = document.getElementById('exSteps');
-  const v = parseFloat(stepsInput.value);
-  if (isNaN(v) || v < 0) return;
-  if (!DB.steps) DB.steps = {};
-  DB.steps[todayKey()] = Math.round(v);
-  saveDB();
-  renderExercise();
 }
 
 function ahAttr(tag, name) {
