@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261209-0030';
+const APP_BUILD='20261209-0055';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -2360,6 +2360,7 @@ function renderOverview() {
 
   html += '<div class="card"><h4 class="block-h">Today at a glance</h4>';
   html += '<div style="margin-bottom:10px">' + cHtml + '</div>';
+  html += maintenanceLineHTML(cEaten);
   html += '<div style="color:var(--dim);font-size:13px;margin-bottom:10px">' + exHtml + '</div>';
 
   let macros = [
@@ -2492,6 +2493,7 @@ function wheelSVG(){let C=2*Math.PI*52,off=0,h=`<svg viewBox="0 0 140 140" style
 MACROS.forEach(([k2,_,__,col])=>{let sh=wheel.shares[k2]||0,len=Math.max(0,sh/100*C-2);
 h+=`<circle cx="70" cy="70" r="52" fill="none" stroke="${col}" stroke-width="24" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`;
 off+=sh/100*C});return h+`</g></svg>`}
+function maintenanceKcal(){if(!UI.profile)return null;const p=UI.profile,w=p.weight||70,h=p.height||170,age=p.age||30,m=p.sex!=='female',b=Math.round(10*w+6.25*h-5*age+(m?5:-161)),mult={sedentary:1.2,light:1.375,moderate:1.55,active:1.725}[p.activity]||1.2;return Math.round(b*mult)}function maintenanceLineHTML(eaten){const m=maintenanceKcal();if(m===null)return'';const d=Math.round(eaten-m);let t='Right at maintenance';if(d>0)t='\u2191 '+d+' kcal above maintenance';else if(d<0)t='\u2193 '+Math.abs(d)+' kcal below maintenance';return'<div style="color:var(--dim);font-size:13px;margin-bottom:10px">'+t+'</div>'}
 function recommendedKcal(){if(!UI.profile)return null;const p=UI.profile,w=p.weight||70,h=p.height||170,age=p.age||30,m=p.sex!=='female',b=Math.round(10*w+6.25*h-5*age+(m?5:-161)),mult={sedentary:1.2,light:1.375,moderate:1.55,active:1.725}[p.activity]||1.2,t=Math.round(b*mult),g=p.goal;if(g==='gain')return t+300;if(g==='lose')return Math.max(1200,t-400);return t}
 function wheelUseRec(p,v){const el=document.getElementById(p+'wKcal');if(el)el.value=v;wheelKcal(p,v);paintWheel(p);wheelDone()}
 function wheelHTML(p){initWheel();
