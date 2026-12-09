@@ -353,6 +353,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <button class="tab active" data-view="diary" onclick="go('diary')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.2 12a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0 -17.6 0M6.8 12a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0"/></svg><span>Log</span></button>
 <button class="tab" data-view="overview" onclick="go('overview')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 12h3.4v7H4zM10.3 5.5h3.4V19h-3.4zM16.6 9H20v10h-3.4z"/></svg><span>Overview</span></button>
 <button class="tab" data-view="learn" onclick="go('learn')"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 6.2C10.2 4.6 7.9 4.1 4 4.1v13.6c3.9 0 6.2.5 8 2.1 1.8-1.6 4.1-2.1 8-2.1V4.1c-3.9 0-6.2.5-8 2.1zM11.4 6.2h1.2v13.6h-1.2z"/></svg><span>Index</span></button>
+<button class="tab" data-view="about" id="tabAbout" onclick="go('about')" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>About Me</span></button>
 <button class="tab tab-settings" onclick="go('settings')" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.04.64.09.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>Settings</span></button>
 </div>
 <main>
@@ -360,6 +361,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <section id="view-diary" class="view"></section>
 <section id="view-foods" class="view" style="display:none"></section>
 <section id="view-learn" class="view" style="display:none"></section>
+<section id="view-about" class="view" style="display:none"></section>
 <section id="view-settings" class="view" style="display:none"></section>
 </main>
 </div>
@@ -367,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261208-2355';
+const APP_BUILD='20261209-0030';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -897,8 +899,12 @@ function updatePlusBadge() {
   if (document.body && document.body.classList) {
     document.body.classList.toggle('plus-on', !!(typeof UI !== 'undefined' && UI && UI.plusActive));
   }
+  const at = document.getElementById('tabAbout');
+  if (at) {
+    at.style.display = (typeof UI !== 'undefined' && UI && UI.plusActive) ? '' : 'none';
+  }
 }
-function go(v){curView=v;document.querySelectorAll('.view').forEach(e=>{e.style.display='none';e.classList.remove('view-enter');});const el=document.getElementById('view-'+v);if(el){el.style.display='';void el.offsetWidth;el.classList.add('view-enter');}const tv=v==='foods'?'diary':v;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.getAttribute('data-view')===tv));const fn={overview:renderOverview,diary:renderDiary,foods:renderFoods,learn:renderLearn,settings:renderSettings}[v];if(typeof fn==='function')fn();window.scrollTo(0,0);updatePlusBadge()}
+function go(v){if(v==='about'&&!(typeof UI!=='undefined'&&UI&&UI.plusActive))v='diary';curView=v;document.querySelectorAll('.view').forEach(e=>{e.style.display='none';e.classList.remove('view-enter');});const el=document.getElementById('view-'+v);if(el){el.style.display='';void el.offsetWidth;el.classList.add('view-enter');}const tv=v==='foods'?'diary':v;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.getAttribute('data-view')===tv));const fn={overview:renderOverview,diary:renderDiary,foods:renderFoods,learn:renderLearn,settings:renderSettings,about:renderAbout}[v];if(typeof fn==='function')fn();window.scrollTo(0,0);updatePlusBadge()}
 function openSheet(html){const r=document.getElementById('sheetRoot');if(r)r.innerHTML='<div class="sheet-overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet">'+html+'</div></div>'}
 function closeSheet(){curSheet=null;const r=document.getElementById('sheetRoot');if(r)r.innerHTML=''}
 
@@ -1444,6 +1450,10 @@ function migrateDB() {
   }
   if (DB.sugarExtras === undefined) {
     DB.sugarExtras = true;
+    changed = true;
+  }
+  if (typeof DB.aboutMe !== 'string') {
+    DB.aboutMe = '';
     changed = true;
   }
   if ((DB.schemaVersion || 1) < 2) {
@@ -2127,6 +2137,181 @@ function exerciseSummaryForDate(dateKey) {
     }
   }
   return parts.join(' · ');
+}
+
+let aboutFocus = 'both';
+let aboutRecs = [];
+let aboutNote = '';
+
+function aboutRemaining() {
+  let t = dayTotals(todayKey());
+  let target = (DB.targets.energy_kcal || 0) + exerciseBurnForDate(todayKey());
+  return {
+    kcal: Math.round(target - (t.energy_kcal || 0)),
+    protein_g: Math.round((DB.targets.protein_g || 0) - (t.protein_g || 0)),
+    carbs_g: Math.round((DB.targets.carbs_g || 0) - (t.carbs_g || 0)),
+    fat_g: Math.round((DB.targets.fat_g || 0) - (t.fat_g || 0)),
+    target: target
+  };
+}
+
+function aboutSyncJournal() {
+  const ta = document.getElementById('aboutText');
+  if (ta) {
+    DB.aboutMe = ta.value;
+    saveDB();
+  }
+}
+
+function aboutSaveJournal() {
+  aboutSyncJournal();
+  const span = document.getElementById('aboutSaved');
+  if (span) span.textContent = 'Saved';
+}
+
+function aboutSetFocus(f) {
+  aboutSyncJournal();
+  aboutFocus = f;
+  renderAbout();
+}
+
+function renderAbout() {
+  const container = document.getElementById('view-about');
+  if (!container) return;
+
+  const rem = aboutRemaining();
+  let kcalLine = '';
+  if (rem.kcal > 0) {
+    kcalLine = `<b>${rem.kcal}</b> kcal left to reach today's target`;
+  } else {
+    kcalLine = `Today's calorie target is already met, but you can still get ideas.`;
+  }
+
+  container.innerHTML = `
+    <h2 class="serif">About Me</h2>
+    <div class="card">
+      <h4 class="block-h">My journal</h4>
+      <p style="color:var(--dim); font-size:0.9rem; margin-bottom:12px;">This journal is read by Find Food every time it recommends and is only sent to the AI when Find Food is tapped.</p>
+      <textarea id="aboutText" class="ai-textarea" rows="8" placeholder="e.g. diet pattern, budget, kitchen gear, foods loved and avoided">${esc(DB.aboutMe || '')}</textarea>
+      <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+        <button class="pill solid" onclick="aboutSaveJournal()">Save</button>
+        <span id="aboutSaved"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h4 class="block-h">Find food</h4>
+      <p style="margin-bottom:12px;">${kcalLine}</p>
+      <div class="seg" style="margin-bottom:12px;">
+        <button class="${aboutFocus === 'value' ? 'active' : ''}" onclick="aboutSetFocus('value')">Value</button>
+        <button class="${aboutFocus === 'easy' ? 'active' : ''}" onclick="aboutSetFocus('easy')">Easy cooking</button>
+        <button class="${aboutFocus === 'both' ? 'active' : ''}" onclick="aboutSetFocus('both')">Both</button>
+      </div>
+      <button class="pill solid" style="width:100%; margin-bottom:15px;" onclick="aboutFindFood()">Find food for me</button>
+      <div id="aboutResults">${aboutResultsHTML()}</div>
+    </div>
+  `;
+}
+
+function aboutResultsHTML() {
+  if (!aboutRecs.length) return '';
+  let html = '';
+  if (aboutNote) {
+    html += `<p style="color:var(--dim); margin-bottom:12px;">${esc(aboutNote)}</p>`;
+  }
+  aboutRecs.forEach((r, idx) => {
+    let p100 = r.per100g || {};
+    let kcal = Math.round((p100.energy_kcal || 0) * r.grams / 100);
+    let protein = Math.round((p100.protein_g || 0) * r.grams / 100) + ' g protein';
+    let btnHtml = r.added
+      ? `<button class="pill" disabled>Added</button>`
+      : `<button class="pill" onclick="aboutLogFood(${idx}, this)">Add</button>`;
+
+    html += `
+      <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <div style="font-weight:600;">${esc(r.name)}</div>
+          <div style="font-size:0.85rem; color:var(--dim);">${r.grams} g • ${kcal} kcal • ${protein}</div>
+          <div style="font-size:0.85rem; color:var(--dim); margin-top:4px;">${esc(r.why)}</div>
+        </div>
+        <div>${btnHtml}</div>
+      </div>
+    `;
+  });
+  return html;
+}
+
+function aboutFindFood() {
+  aboutSyncJournal();
+  aboutRecs = [];
+  aboutNote = '';
+  const resDiv = document.getElementById('aboutResults');
+  if (resDiv) {
+    resDiv.innerHTML = `<p style="color:var(--dim);">Finding food for you...</p>`;
+  }
+
+  let eaten = dayEntries(todayKey())
+    .map(e => foodById(e.foodId))
+    .filter(Boolean)
+    .map(f => f.name);
+
+  aiCall('recommend', {
+    about: DB.aboutMe || '',
+    focus: aboutFocus,
+    remaining: aboutRemaining(),
+    eaten: eaten
+  }).then(res => {
+    aboutRecs = (res && res.foods) || [];
+    aboutNote = (res && res.note) || '';
+    renderAbout();
+  }).catch(err => {
+    const el = document.getElementById('aboutResults');
+    if (el) {
+      el.innerHTML = `<p style="color:var(--red);">${esc(err.message)}</p>`;
+    }
+  });
+}
+
+function aboutLogFood(i, btn) {
+  const r = aboutRecs[i];
+  if (!r || r.added) return;
+
+  const newFoodId = uid();
+  const newFood = {
+    id: newFoodId,
+    name: r.name,
+    serving: '100 g',
+    serving_g: 100,
+    fav: false,
+    custom: true,
+    aiEst: true,
+    nutrients: r.per100g
+  };
+  DB.foods.push(newFood);
+
+  const hour = new Date().getHours();
+  let meal = 'snack';
+  if (hour < 11) meal = 'breakfast';
+  else if (hour < 15) meal = 'lunch';
+  else if (hour < 21) meal = 'dinner';
+
+  const dateKey = todayKey();
+  if (!DB.diary[dateKey]) {
+    DB.diary[dateKey] = [];
+  }
+  DB.diary[dateKey].push({
+    id: uid(),
+    foodId: newFoodId,
+    amount: r.grams,
+    unit: 'g',
+    meal: meal
+  });
+
+  saveDB();
+  r.added = true;
+  if (btn) {
+    btn.textContent = 'Added';
+    btn.disabled = true;
+  }
 }
 
 function renderOverview() {
