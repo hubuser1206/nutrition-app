@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261208-1930';
+const APP_BUILD='20261208-1945';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -2832,8 +2832,9 @@ function simplifyFoodName(name) {
 async function aiMatchNameRemote(name) {
   const qStr = String(name || "").toLowerCase().trim();
   const hasCooking = /grilled|roasted|baked|fried|cooked|steamed|boiled|scrambled|poached/.test(qStr);
+  const wantsRaw = /\braw\b/.test(qStr);
 
-  if (!hasCooking) {
+  if (!hasCooking && !wantsRaw) {
     const lr0 = rankFoods(localFoods(), qStr);
     if (lr0 && lr0.length) return preferCooked(lr0, name);
   }
@@ -2857,6 +2858,14 @@ async function aiMatchNameRemote(name) {
     if (lr0 && lr0.length) {
       const f = preferCooked(lr0, name);
       if (f && !(f.name || "").toLowerCase().includes("raw")) return f;
+    }
+  }
+
+  if (wantsRaw) {
+    const lrR = rankFoods(localFoods(), qStr);
+    if (lrR && lrR.length) {
+      const f = preferCooked(lrR, name);
+      if (f) return f;
     }
   }
 
@@ -2890,12 +2899,14 @@ if (hasCooking) {
 
   for (const q of tries) {
     if (!q || q === qStr) continue;
+    if (wantsRaw && core.length > 1 && q !== core.join(" ")) continue;
     try {
       const c2 = await fetchCandidates(q);
       if (c2 && c2.length) {
         const r2 = rankFoods(c2, q);
         if (r2 && r2.length) {
-          const f = pickFallbackFood(r2, q);
+          let f = pickFallbackFood(r2, q);
+          if (f && wantsRaw && !(f.name || "").toLowerCase().includes("raw")) f = null;
           if (f) {
             if (typeof cacheFood === "function") cacheFood(f, true);
             return f;
@@ -2905,7 +2916,8 @@ if (hasCooking) {
     } catch (e) {}
     const lr = rankFoods(localFoods(), q);
     if (lr && lr.length) {
-      const f = pickFallbackFood(lr, q);
+      let f = pickFallbackFood(lr, q);
+      if (f && wantsRaw && !(f.name || "").toLowerCase().includes("raw")) f = null;
       if (f) return f;
     }
   }
@@ -2974,6 +2986,12 @@ function preferCooked(ranked, query) {
   if (!ranked || !ranked.length) return null;
   const top = ranked[0];
   const q = String(query || "").toLowerCase();
+  const wantsRaw = /\braw\b/.test(q);
+  if (wantsRaw) {
+    if ((top.name || "").toLowerCase().includes("raw")) return top;
+    const altRaw = ranked.find(f => (f.name || "").toLowerCase().includes("raw"));
+    return altRaw || null;
+  }
   const wantsCooked = /grilled|roasted|baked|fried|cooked|steamed|boiled|scrambled|poached/.test(q);
   
   if (!wantsCooked) return top;
