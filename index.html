@@ -367,7 +367,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261208-2350';
+const APP_BUILD='20261208-2355';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -840,7 +840,7 @@ function dietRating() {
 }
 function sleepRating(){const ss=DB.sleeps||[];if(!ss.length)return null;let sum=0;ss.forEach(x=>{const h=parseFloat(x.hours)||0;sum+=Math.max(0,Math.min(10,10-1.5*Math.abs(h-8.5)))});return Math.round((sum/ss.length)*10)/10}
 function exerciseRating(){const es=DB.exercise||[];if(!es.length)return null;const start=dayKey(new Date(Date.now()-6*864e5));const tk=todayKey();const inWin=es.filter(e=>e.date>=start&&e.date<=tk);const days=new Set(inWin.map(e=>e.date)).size;const mins=inWin.reduce((a,e)=>a+(e.minutes||0),0);return Math.round((Math.min(days,5)+Math.min(mins,300)/60)*10)/10}
-function overallRating(){const d=dietRating(),s=sleepRating(),e=exerciseRating();if(d===null&&s===null&&e===null)return null;if(d===null){const p=[s,e].filter(v=>v!==null&&v!==undefined);return Math.round((p.reduce((a,b)=>a+b,0)/p.length)*10)/10}let b=0;if(s!==null)b+=0.12*(s/10);if(e!==null)b+=0.12*(e/10);return Math.min(10,Math.round((d+(10-d)*b)*10)/10)}
+function overallRating(){const d=dietRating()??0,s=sleepRating()??0,e=exerciseRating()??0;return Math.round(((d+s+e)/3)*10)/10}
 function showRatings(){
   const rows=[['Overall','overall',overallRating()],['Diet','diet',dietRating()],['Sleep','sleep',sleepRating()],['Exercise','exercise',exerciseRating()]];
   let h='<h3>Your ratings</h3>';
