@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261208-2015';
+const APP_BUILD='20261208-2030';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -3377,17 +3377,23 @@ function aiAgentSend() {
       aiTargetDate = (res && /^\d{4}-\d{2}-\d{2}$/.test(res.date || "")) ? res.date : curDate;
       const skipped = [];
       for (const fd of ((res && res.foods) || [])) {
-        const n = fd.per100g || {};
-        if (typeof n.energy_kcal === "number") {
-          aiPending.push({ kind: "estimate", name: fd.name, grams: fd.grams, meal: fd.meal || "snack", nutrients: {
-            energy_kcal: n.energy_kcal || 0,
-            protein_g: n.protein_g || 0,
-            carbs_g: n.carbs_g || 0,
-            fat_g: n.fat_g || 0,
-            fiber_g: n.fiber_g || 0,
-            sugar_g: n.sugar_g || 0,
-            sodium_mg: n.sodium_mg || 0
-          }});
+        if (fd.per100g && typeof fd.per100g.energy_kcal === "number") {
+          const p = fd.per100g;
+          aiPending.push({
+            kind: "estimate",
+            name: fd.name,
+            grams: fd.grams,
+            meal: fd.meal || "snack",
+            nutrients: {
+              energy_kcal: p.energy_kcal || 0,
+              protein_g: p.protein_g || 0,
+              carbs_g: p.carbs_g || 0,
+              fat_g: p.fat_g || 0,
+              fiber_g: p.fiber_g || 0,
+              sugar_g: p.sugar_g || 0,
+              sodium_mg: p.sodium_mg || 0
+            }
+          });
         } else {
           const est = await aiEstimateFor(fd.name);
           if (est) aiPending.push({ kind: "estimate", name: est.name, grams: fd.grams, meal: fd.meal || "snack", nutrients: est.nutrients });
