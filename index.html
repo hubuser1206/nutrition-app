@@ -369,7 +369,7 @@ button.full{width:100%;justify-content:center;margin-top:8px}
 <div id="sheetRoot"></div>
 <div id="gateRoot"></div>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent='Error: '+(e.message||e.type)}});
-const APP_BUILD='20261207-1846';
+const APP_BUILD='20261208-1930';
 try{if(!sessionStorage.getItem('almanac_upd')){sessionStorage.setItem('almanac_upd','1');if(typeof fetch==='function'){fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_BUILD='([^']+)'/);var cur=(location.search.match(/[?&]b=([A-Za-z0-9-]+)/)||[])[1]||'';if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==cur){location.replace(location.pathname+'?b='+m[1])}}).catch(function(){})}}}catch(e){}
 
 const NUT={energy_kcal:["Energy","kcal"],protein_g:["Protein","g"],carbs_g:["Carbs","g"],fat_g:["Fat","g"],fiber_g:["Fiber","g"],sugar_g:["Sugar","g"],sodium_mg:["Sodium","mg"],potassium_mg:["Potassium","mg"],calcium_mg:["Calcium","mg"],iron_mg:["Iron","mg"],magnesium_mg:["Magnesium","mg"],phosphorus_mg:["Phosphorus","mg"],zinc_mg:["Zinc","mg"],selenium_mcg:["Selenium","µg"],choline_mg:["Choline","mg"],folate_mcg:["Folate","µg"],niacin_mg:["Niacin","mg"],riboflavin_mg:["Riboflavin","mg"],thiamin_mg:["Thiamin","mg"],vitamin_a_mcg:["Vitamin A","µg"],vitamin_b6_mg:["Vitamin B6","mg"],vitamin_b12_mcg:["Vitamin B12","µg"],vitamin_c_mg:["Vitamin C","mg"],vitamin_d_mcg:["Vitamin D","µg"],vitamin_e_mg:["Vitamin E","mg"],vitamin_k_mcg:["Vitamin K","µg"]};
@@ -2914,6 +2914,30 @@ if (hasCooking) {
   return null;
 }
 
+async function aiEstimateFor(name) {
+  if (typeof UI !== "undefined" && UI && !UI.plusKey && typeof UI.aiUsesLeft === "number" && UI.aiUsesLeft <= 0) return null;
+  try {
+    const res = await aiCall("search", { query: name, candidates: [] });
+    const est = res && res.estimate;
+    if (!est) return null;
+    const n = est.per100g || {};
+    return {
+      name: est.name || name,
+      nutrients: {
+        energy_kcal: n.energy_kcal || 0,
+        protein_g: n.protein_g || 0,
+        carbs_g: n.carbs_g || 0,
+        fat_g: n.fat_g || 0,
+        fiber_g: n.fiber_g || 0,
+        sugar_g: n.sugar_g || 0,
+        sodium_mg: n.sodium_mg || 0
+      }
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
 function pickFallbackFood(ranked, q) {
   if (!ranked || !ranked.length) return null;
   const core = String(q || "").toLowerCase().split(/\s+/)[0];
@@ -2975,7 +2999,7 @@ function aiSheetMsg(title, msg) {
 function aiShowConfirm(title) {
   aiTitle = title;
   let html = "<div style=\"display:flex;justify-content:space-between;align-items:center\"><h3>" + esc(title) + "</h3><button class=\"del-x\" onclick=\"closeSheet()\">✕</button></div>";
-  html += "<p class=\"ai-note\">AI suggestions: check the amounts, then save. Nutrition comes from the matched register entries.</p>";
+  html += "<p class=\"ai-note\">AI suggestions: check the amounts, then save. Nutrition comes from the matched register entries; anything the register does not have is logged as an AI estimate.</p>";
   if (aiNotes) {
     html += "<p class=\"ai-note\">" + esc(aiNotes) + "</p>";
   }
@@ -3241,7 +3265,13 @@ function aiPhotoLaunch(useCapture){
         aiTargetDate = curDate;
         for (const it of items) {
           const f = await aiMatchNameRemote(it.name);
-          aiPending.push(f ? { kind: "food", foodId: f.id, name: f.name, grams: it.grams, meal: "snack" } : { kind: "skip", name: it.name, grams: it.grams });
+          if (f) {
+            aiPending.push({ kind: "food", foodId: f.id, name: f.name, grams: it.grams, meal: "snack" });
+          } else {
+            const est = await aiEstimateFor(it.name);
+            if (est) aiPending.push({ kind: "estimate", name: est.name, grams: it.grams, meal: "snack", nutrients: est.nutrients });
+            else aiPending.push({ kind: "skip", name: it.name, grams: it.grams });
+          }
         }
         aiNotes = "Portions are estimates from the photo: adjust before saving.";
         aiShowConfirm("Photo: what I found");
@@ -3344,7 +3374,11 @@ function aiAgentSend() {
       for (const fd of ((res && res.foods) || [])) {
         const f = await aiMatchNameRemote(fd.name);
         if (f) aiPending.push({ kind: "food", foodId: f.id, name: f.name, grams: fd.grams, meal: fd.meal || "snack" });
-        else skipped.push(fd.name);
+        else {
+          const est = await aiEstimateFor(fd.name);
+          if (est) aiPending.push({ kind: "estimate", name: est.name, grams: fd.grams, meal: fd.meal || "snack", nutrients: est.nutrients });
+          else skipped.push(fd.name);
+        }
       }
       ((res && res.habits) || []).filter(h => h.type !== "sun" && h.type !== "grounding").forEach(h => {
         if (h.type === "sun") aiPending.push({ kind: "sun", minutes: h.minutes, tod: h.tod, exposure: h.exposure, spf: h.spf });
